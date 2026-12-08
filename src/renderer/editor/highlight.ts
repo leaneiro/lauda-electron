@@ -8,7 +8,7 @@ import { type FenceLine, pairFences } from "../../shared/editing/code";
 /// resets everything inside it to code.
 
 /// Skipped above this size to keep typing responsive on huge files.
-const maxHighlightLength = 150_000;
+export const maxHighlightLength = 150_000;
 
 const word = String.raw`\p{L}\p{M}\p{Nd}\p{Pc}`;
 const headingRegex = /^#{1,6}[ \t].*$/gmu;
@@ -104,6 +104,36 @@ function styleLine(text: string, fences: { from: number; to: number }[], offset:
   return styles;
 }
 
+/// A run of characters with the same classes, as document positions.
+export interface HighlightRun {
+  from: number;
+  to: number;
+  className: string;
+}
+
+/// One line's highlighting, among the document's fenced blocks: each run of
+/// characters with the same classes becomes one decoration.
+export function lineHighlights(
+  line: { from: number; to: number; text: string },
+  fences: readonly { from: number; to: number }[],
+): HighlightRun[] {
+  const styles = styleLine(
+    line.text,
+    fences.filter((f) => f.from < line.to + 1 && f.to > line.from),
+    line.from,
+  );
+  const names = styles.map(classes);
+  const runs: HighlightRun[] = [];
+  let runStart = 0;
+  names.forEach((name, i) => {
+    const next = names[i + 1];
+    if (next === name) return;
+    if (name) runs.push({ from: line.from + runStart, to: line.from + i + 1, className: name });
+    runStart = i + 1;
+  });
+  return runs;
+}
+
 function buildDecorations(view: EditorView, fences: { from: number; to: number }[]): DecorationSet {
   const builder = new RangeSetBuilder<Decoration>();
   if (view.state.doc.length > maxHighlightLength) return builder.finish();
@@ -112,20 +142,9 @@ function buildDecorations(view: EditorView, fences: { from: number; to: number }
     let position = from;
     while (position <= to) {
       const line = doc.lineAt(position);
-      const styles = styleLine(
-        line.text,
-        fences.filter((f) => f.from < line.to + 1 && f.to > line.from),
-        line.from,
-      );
-      // Runs of characters with the same classes become one decoration each.
-      const names = styles.map(classes);
-      let runStart = 0;
-      names.forEach((name, i) => {
-        const next = names[i + 1];
-        if (next === name) return;
-        if (name) builder.add(line.from + runStart, line.from + i + 1, Decoration.mark({ class: name }));
-        runStart = i + 1;
-      });
+      for (const run of lineHighlights(line, fences)) {
+        builder.add(run.from, run.to, Decoration.mark({ class: run.className }));
+      }
       position = line.to + 1;
     }
   }

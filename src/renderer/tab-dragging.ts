@@ -70,8 +70,10 @@ export class TabDragging {
         // Only a drag keeps the pointer: a press let go away from its tab
         // is no click, as before tabs could be dragged.
         tab.setPointerCapture(event.pointerId);
-        this.workspace.select(document);
+        // Marked before it is selected: the strip doesn't scroll a dragged
+        // tab into view, which would pull it from under the pointer.
         tab.classList.add("is-dragged");
+        this.workspace.select(document);
       }
       tab.style.transform = `translateX(${drag.shift}px)`;
       tabs.forEach((other, index) => {

@@ -1,6 +1,7 @@
 import type { TranslationKey } from "../shared/i18n";
 import { rowTarget } from "../shared/keyboard-row";
 import { previewWidths, type ViewMode } from "../shared/settings";
+import { scrollRevealing, wheelShift } from "../shared/tab-strip";
 import { ChoiceGroup } from "./choice-group";
 import type { WindowContext } from "./context";
 import type { LaudaDocument } from "./document";
@@ -29,6 +30,14 @@ export class TitleBar {
   private readonly outlineButton = element("button", "glass-button glass outline-button");
   private readonly tabs = new Map<string, HTMLElement>();
   private readonly drag: TabDragging;
+  /// The selected tab stays in view as the strip narrows or widens and as a
+  /// closed tab shrinks away beside it (TABS-01.3). A tab coming in is
+  /// selected, and brought into view as such: observing it would also bring
+  /// the selected one back a frame later, over a scroll by hand.
+  private readonly resizes = new ResizeObserver(() => this.revealSelected());
+  /// The tab last brought into view: the strip follows the selection when
+  /// it changes, not while the reader scrolls it by hand (TABS-02.2).
+  private revealedId: string | null = null;
 
   constructor(
     private readonly context: WindowContext,
@@ -62,6 +71,17 @@ export class TitleBar {
     this.strip.setAttribute("role", "tablist");
     this.strip.setAttribute("aria-label", t("Open Documents"));
     this.strip.addEventListener("keydown", (event) => this.tabKey(event));
+    // Over the strip the wheel and the trackpad scroll it sideways, and
+    // nothing else, whichever way they turn (TABS-02.1).
+    this.strip.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        this.strip.scrollLeft += wheelShift(event.deltaX, event.deltaY);
+      },
+      { passive: false },
+    );
+    this.resizes.observe(this.strip);
 
     this.widthButton.innerHTML = widthLevelIcon(0);
     this.widthButton.addEventListener("click", () => workspace.cycleWidth());
@@ -130,6 +150,26 @@ export class TitleBar {
       column.style.width = `${size}px`;
       column.style.x = `${11 - size / 2}px`;
     }
+
+    // Last, once the picker has taken its place beside the strip.
+    if ((selected?.id ?? null) !== this.revealedId) this.revealSelected();
+  }
+
+  /// Scrolls the strip as little as it takes to bring the selected tab
+  /// wholly into view, its focus ring included (TABS-01.2, TABS-02.3). A tab
+  /// being dragged stays under the pointer instead.
+  private revealSelected(): void {
+    const selected = this.workspace.selected;
+    this.revealedId = selected?.id ?? null;
+    const tab = selected && this.tabs.get(selected.id);
+    if (!tab || this.strip.hidden || tab.classList.contains("is-dragged")) return;
+    // The strip's padding is the room the ring and the shadow take.
+    const ring = Number.parseFloat(getComputedStyle(this.strip).paddingLeft);
+    // Where the tab is laid out, not drawn: one still coming in is smaller.
+    this.strip.scrollLeft = scrollRevealing(
+      { left: tab.offsetLeft - ring, right: tab.offsetLeft + tab.offsetWidth + ring },
+      { scrollLeft: this.strip.scrollLeft, width: this.strip.clientWidth, scrollWidth: this.strip.scrollWidth },
+    );
   }
 
   private renderTabs(): void {
@@ -144,7 +184,12 @@ export class TitleBar {
       // two go together, and fade where they stand as the strip goes with them.
       this.drag.cancel();
       tab.classList.add(documents.length === 0 ? "is-fading" : "is-leaving");
-      window.setTimeout(() => tab.remove(), tabAnimation);
+      // Shrinking away, it moves the tabs after it.
+      this.resizes.observe(tab);
+      window.setTimeout(() => {
+        this.resizes.unobserve(tab);
+        tab.remove();
+      }, tabAnimation);
       this.tabs.delete(id);
     }
 

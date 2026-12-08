@@ -379,16 +379,24 @@ body.platform-darwin .window-title {
 /* MARK: - Tabs */
 
 .tab-strip {
+  /* A tab's offsetLeft is then its place in the strip's scrolled row. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  /* The tabs' row, with room around it for the selected tab's shadow and
+     focus ring; above and below, the margin gives that room back to the bar. */
+  height: 40px;
+  padding: 6px;
+  margin: -6px 0;
   flex: 1 1 auto;
   min-width: 0;
-  /* However many tabs, none reaches under the controls; the margin keeps the
-     selected tab's shadow and focus ring. */
-  overflow: clip;
-  overflow-clip-margin: 6px;
+  /* Tabs that don't fit at their narrowest scroll sideways, and none
+     reaches under the controls (TABS-01, TABS-02.4). The wheel and the
+     trackpad scroll the strip (TitleBar): no scroll bar. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
   transition:
     opacity var(--mode-change) ease-out,
     transform var(--mode-change) ease-out;

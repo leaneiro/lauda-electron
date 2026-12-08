@@ -1,0 +1,31 @@
+// The tab strip that scrolls sideways when its tabs, already at their
+// narrowest, don't fit beside the title bar's controls (TABS-01, TABS-02).
+
+/// The strip as the page measures it: how far it is scrolled, how much of it
+/// shows, and how wide its tabs are side by side.
+export interface StripView {
+  scrollLeft: number;
+  width: number;
+  scrollWidth: number;
+}
+
+/// Where the strip scrolls to bring a tab wholly into view: only as far as
+/// it takes, the tab landing against the edge it came in from, and nowhere
+/// when it is in view already (TABS-02.3). `left` and `right` are the tab's
+/// edges in the strip's content, with the room its focus ring takes. A tab
+/// wider than the strip shows its start.
+export function scrollRevealing(tab: { left: number; right: number }, view: StripView): number {
+  const furthest = Math.max(view.scrollWidth - view.width, 0);
+  const within = (offset: number) => Math.min(Math.max(offset, 0), furthest);
+  if (tab.left < view.scrollLeft || tab.right - tab.left > view.width) return within(tab.left);
+  if (tab.right > view.scrollLeft + view.width) return within(tab.right - view.width);
+  return within(view.scrollLeft);
+}
+
+/// How far a turn of the wheel or a slide on the trackpad moves the strip
+/// sideways (TABS-02.1): down, the way a document goes down, toward the last
+/// tab, and a sideways slide the way it slides. A slide that goes both ways
+/// moves it by its larger part.
+export function wheelShift(deltaX: number, deltaY: number): number {
+  return Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
+}

@@ -403,14 +403,14 @@ test("TABS-01.2 a tab made active in the middle of a drag comes whole into view 
   const first = await grabPoint(window, "01.md");
   await window.mouse.down();
   await window.mouse.move(first.x + 10, first.y, { steps: 5 });
-  await window.waitForTimeout(100);
   await pressTabShortcut(app, true);
-  await window.waitForTimeout(100);
-  await window.mouse.up();
   await expect(selectedTitle(window)).toHaveText("20.md");
-  await expect.poll(() => placeOf(window, "20.md")).toBe("whole");
+  await window.mouse.up();
+  await expect.poll(() => placeOf(window, null)).toBe("whole");
 
-  await stepTo(app, window, "01.md");
+  await rollStrip(window, 0);
+  await clickShownPart(window, "01.md");
+  await expect(selectedTitle(window)).toHaveText("01.md");
   await expect.poll(() => stripScrollLeft(window)).toBe(0);
   expect(await placeOf(window, "20.md")).toBe("out");
   const second = await grabPoint(window, "02.md");

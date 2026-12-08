@@ -279,7 +279,9 @@ export class TitleBar {
     close.innerHTML = `<span class="icon-x">${icons.close}</span><span class="icon-dot">${icons.dot}</span>`;
     const title = element("span", "tab-title");
     tab.append(close, title);
-    tab.addEventListener("click", () => this.workspace.select(document));
+    tab.addEventListener("click", () => {
+      if (this.drag.pressWasAClick) this.workspace.select(document);
+    });
     // Dragged along the strip, a tab takes a new place among the others.
     tab.addEventListener("pointerdown", (event) => this.drag.press(event, tab, document));
     // The wheel closes the tab it is clicked on, wherever on it.

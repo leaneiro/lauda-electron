@@ -13,6 +13,9 @@ const dragThreshold = 4;
 export class TabDragging {
   /// Ends the press or the drag under way, if any, without a new order.
   private stop: (() => void) | null = null;
+  /// Whether the last press on a tab became a drag. Let go, a drag is no
+  /// click, as natively, even one that a tab opening ended under it.
+  private dragged = false;
 
   constructor(
     private readonly strip: HTMLElement,
@@ -28,9 +31,16 @@ export class TabDragging {
     this.stop?.();
   }
 
+  /// Whether the click that comes as a press is let go is a click, or the
+  /// end of a drag.
+  get pressWasAClick(): boolean {
+    return !this.dragged;
+  }
+
   /// A press on a tab, which becomes a drag once the pointer moves sideways.
   /// The close button keeps its own presses.
   press(event: PointerEvent, tab: HTMLElement, document: LaudaDocument): void {
+    this.dragged = false;
     if (event.button !== 0 || (event.target instanceof Element && event.target.closest(".tab-close"))) return;
     // A tab on its way out takes room until it is gone, and the others slide
     // over it: a drag begun meanwhile would measure against moving places.
@@ -98,6 +108,7 @@ export class TabDragging {
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancelled);
       if (!dragging) return;
+      this.dragged = true;
       if (tab.hasPointerCapture(event.pointerId)) tab.releasePointerCapture(event.pointerId);
       const target = drag.target;
       this.settle(tabs, tab, drops && target !== from ? () => this.workspace.moveTab(document, target) : null);

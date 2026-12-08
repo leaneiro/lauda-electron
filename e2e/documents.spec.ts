@@ -61,9 +61,7 @@ test("the tabs left open come back at the next launch", async () => {
 
 test("closing a new document with text asks whether to keep it", async () => {
   const { app, window } = await launch({ files: { "keep.md": "# Keep\n" } });
-  await app.evaluate(({ BrowserWindow }) => {
-    BrowserWindow.getAllWindows()[0]?.webContents.send("menu:command", { name: "new" });
-  });
+  await clickMenu(app, "File", "New");
   await expect(window.locator(".tab")).toHaveCount(2);
   await expect(window.locator(".tab.is-selected .tab-title")).toHaveText("Untitled");
   await window.locator(".document:not([hidden]) .cm-content").click();
@@ -547,9 +545,7 @@ test("closing the last tab closes the window and the app, and leaves no session"
 test("saving a new document adds .md and asks before replacing a file", async () => {
   const { app, window, folder } = await launch({ files: { "first.md": "# First\n" } });
   writeFileSync(join(folder, "taken.md"), "old");
-  await app.evaluate(({ BrowserWindow }) => {
-    BrowserWindow.getAllWindows()[0]?.webContents.send("menu:command", { name: "new" });
-  });
+  await clickMenu(app, "File", "New");
   await window.locator(".document:not([hidden]) .cm-content").click();
   await window.keyboard.type("# New");
   await app.evaluate(

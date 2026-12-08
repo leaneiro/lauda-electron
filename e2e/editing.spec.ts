@@ -25,6 +25,11 @@ test("a backtick from a dead key pairs and closes, as on a Brazilian keyboard", 
   await deadKey("`");
   await window.keyboard.type(" after");
   await expect(window.locator(".cm-content")).toHaveText("`code` after");
+  // A key the editor's own bindings take, as Return, comes after the pair too.
+  await window.keyboard.press("Enter");
+  await deadKey("`");
+  await window.keyboard.press("Enter");
+  await expect.poll(() => window.locator(".cm-content").innerText()).toBe("`code` after\n`\n`");
   await app.close();
 });
 

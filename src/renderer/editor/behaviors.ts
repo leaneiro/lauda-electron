@@ -150,11 +150,12 @@ const pendingPairs = new WeakMap<EditorView, () => void>();
 /// next frame, once the editor has read the character, or at the next key
 /// if it comes first: on a busy machine a frame came after the keys typed
 /// next, which went in before the pair and left it unmade, or a closing
-/// backtick doubled (seen in the macOS test machine).
-const composedPairs = EditorView.domEventHandlers({
+/// backtick doubled (seen in the macOS test machine). Observers, since they
+/// run before any key binding takes a key (Return, Tab, the arrows).
+const composedPairs = EditorView.domEventObservers({
   compositionend(event, view) {
     const typed = event.data;
-    if (!typed || [...typed].length !== 1) return false;
+    if (!typed || [...typed].length !== 1) return;
     const makePair = () => {
       if (pendingPairs.get(view) !== makePair) return;
       pendingPairs.delete(view);
@@ -183,11 +184,9 @@ const composedPairs = EditorView.domEventHandlers({
     };
     pendingPairs.set(view, makePair);
     requestAnimationFrame(makePair);
-    return false;
   },
   keydown(_event, view) {
     pendingPairs.get(view)?.();
-    return false;
   },
 });
 

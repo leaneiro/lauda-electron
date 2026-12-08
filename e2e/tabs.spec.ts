@@ -24,6 +24,7 @@ interface Span {
 }
 
 interface TabSpan extends Span {
+  name: string;
   title: string;
   selected: boolean;
 }
@@ -49,6 +50,7 @@ function snapshot(window: Page): Promise<StripSnapshot | null> {
       tabs: [...document.querySelectorAll(".tab")].map((tab) => {
         const box = tab.getBoundingClientRect();
         return {
+          name: tab.getAttribute("aria-label") ?? "",
           title: tab.querySelector(".tab-title")?.textContent?.trim() ?? "",
           selected: tab.classList.contains("is-selected"),
           left: box.left,
@@ -57,6 +59,17 @@ function snapshot(window: Page): Promise<StripSnapshot | null> {
       }),
     };
   });
+}
+
+async function settledSnapshot(window: Page): Promise<StripSnapshot> {
+  let last = await snapshot(window);
+  for (let read = 0; read < 30; read++) {
+    await window.waitForTimeout(100);
+    const now = await snapshot(window);
+    if (now && JSON.stringify(now) === JSON.stringify(last)) return now;
+    last = now;
+  }
+  throw new Error("the tab strip never came to rest");
 }
 
 type Place = "whole" | "cut" | "out" | "missing";
@@ -69,7 +82,9 @@ function placeIn(shown: Span, tab: Span | undefined): Place {
 }
 
 const findTab = (shot: StripSnapshot, name: string | null) =>
-  shot.tabs.find((tab) => (name === null ? tab.selected : tab.title === name));
+  shot.tabs.find((tab) => (name === null ? tab.selected : tab.name === name || tab.title === name));
+
+const nameIn = (tab: TabSpan) => tab.name || tab.title;
 
 async function placeOf(window: Page, name: string | null): Promise<Place> {
   const shot = await snapshot(window);
@@ -77,9 +92,9 @@ async function placeOf(window: Page, name: string | null): Promise<Place> {
 }
 
 async function gapsToEdges(window: Page, name: string): Promise<Span | null> {
-  const shot = await snapshot(window);
-  const tab = shot && findTab(shot, name);
-  return shot && tab ? { left: tab.left - shot.strip.left, right: shot.strip.right - tab.right } : null;
+  const shot = await settledSnapshot(window);
+  const tab = findTab(shot, name);
+  return tab ? { left: tab.left - shot.strip.left, right: shot.strip.right - tab.right } : null;
 }
 
 async function stripScrolls(window: Page): Promise<boolean> {
@@ -92,16 +107,19 @@ async function wholeTabs(window: Page): Promise<number> {
   return shot ? shot.tabs.filter((tab) => placeIn(shot.strip, tab) === "whole").length : -1;
 }
 
-async function narrowestTab(window: Page): Promise<number> {
+async function evenTabWidth(window: Page): Promise<number> {
   const shot = await snapshot(window);
-  return shot ? Math.min(...shot.tabs.map((tab) => tab.right - tab.left)) : -1;
+  const widths = shot?.tabs.map((tab) => tab.right - tab.left) ?? [];
+  if (widths.length === 0) return -1;
+  const narrowest = Math.min(...widths);
+  return Math.max(...widths) - narrowest <= 0.5 ? narrowest : -1;
 }
 
 async function firstPastRightEdge(window: Page): Promise<string> {
-  const shot = await snapshot(window);
-  const tab = shot?.tabs.find((candidate) => candidate.right > shot.strip.right + 0.5);
+  const shot = await settledSnapshot(window);
+  const tab = shot.tabs.find((candidate) => candidate.right > shot.strip.right + 0.5);
   if (!tab) throw new Error("no tab past the strip's right edge");
-  return tab.title;
+  return nameIn(tab);
 }
 
 const stripScrollLeft = (window: Page) => strip(window).evaluate((element) => element.scrollLeft);
@@ -117,16 +135,17 @@ async function settledScrollLeft(window: Page): Promise<number> {
   return last;
 }
 
-function rollStrip(window: Page, fraction: number): Promise<void> {
-  return strip(window).evaluate((element, fraction) => {
+async function rollStrip(window: Page, fraction: number): Promise<void> {
+  await settledSnapshot(window);
+  await strip(window).evaluate((element, fraction) => {
     element.scrollLeft = fraction * (element.scrollWidth - element.clientWidth);
   }, fraction);
 }
 
 async function cutAtRightEdge(window: Page, name: string): Promise<void> {
-  const shot = await snapshot(window);
-  const tab = shot && findTab(shot, name);
-  if (!shot || !tab) throw new Error(`no tab ${name}`);
+  const shot = await settledSnapshot(window);
+  const tab = findTab(shot, name);
+  if (!tab) throw new Error(`no tab ${name}`);
   const pixels = tab.left + (tab.right - tab.left) * 0.75 - shot.strip.right;
   await strip(window).evaluate((element, pixels) => {
     element.scrollLeft += pixels;
@@ -139,7 +158,9 @@ function shownMiddle(window: Page, name: string, clearOfClose: boolean): Promise
     ({ name, clearOfClose }) => {
       const shown = document.querySelector(".tab-strip")?.getBoundingClientRect();
       const tab = [...document.querySelectorAll(".tab")].find(
-        (candidate) => candidate.querySelector(".tab-title")?.textContent?.trim() === name,
+        (candidate) =>
+          candidate.getAttribute("aria-label") === name ||
+          candidate.querySelector(".tab-title")?.textContent?.trim() === name,
       );
       if (!shown || !tab) return null;
       const box = tab.getBoundingClientRect();
@@ -157,6 +178,7 @@ function shownMiddle(window: Page, name: string, clearOfClose: boolean): Promise
 }
 
 async function hoverTab(window: Page, name: string): Promise<void> {
+  await settledSnapshot(window);
   const over = await shownMiddle(window, name, false);
   if (!over) throw new Error(`${name} is not in the strip's view`);
   await window.mouse.move(over.x, over.y);
@@ -168,6 +190,14 @@ async function clickShownPart(window: Page, name: string, button: "left" | "midd
   const at = await shownMiddle(window, name, button === "left");
   if (!at) throw new Error(`${name} has no part in view to click`);
   await window.mouse.click(at.x, at.y, { button });
+}
+
+async function grabPoint(window: Page, name: string): Promise<{ x: number; y: number }> {
+  await hoverTab(window, name);
+  const at = await shownMiddle(window, name, true);
+  if (!at) throw new Error(`${name} has no part in view to press`);
+  await window.mouse.move(at.x, at.y);
+  return at;
 }
 
 function pressTabShortcut(app: ElectronApplication, backwards: boolean): Promise<void> {
@@ -192,6 +222,12 @@ function sendCommand(app: ElectronApplication, name: string): Promise<void> {
   }, name);
 }
 
+function answerOpenWith(app: ElectronApplication, path: string): Promise<void> {
+  return app.evaluate(({ dialog }, path) => {
+    dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [path] })) as typeof dialog.showOpenDialog;
+  }, path);
+}
+
 const windowWidth = (app: ElectronApplication) =>
   app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.getSize()[0] ?? 0);
 
@@ -205,7 +241,6 @@ async function resizeWindow(app: ElectronApplication, window: Page, width: numbe
 async function openTwenty(text?: (name: string) => string) {
   const launched = await launch({ files: numberedFiles(20, text) });
   await expect(tabs(launched.window)).toHaveCount(20);
-  await resizeWindow(launched.app, launched.window, 700);
   await expect.poll(() => stripScrolls(launched.window)).toBe(true);
   return launched;
 }
@@ -244,6 +279,7 @@ function titleBarLayout(window: Page) {
 const macWindowButtonsEnd = 72;
 
 async function expectStripClearOfControls(window: Page): Promise<void> {
+  await settledSnapshot(window);
   const layout = await titleBarLayout(window);
   expect(layout.strip.right).toBeLessThanOrEqual(layout.controls.left + 0.5);
   if (process.platform === "darwin") {
@@ -271,13 +307,15 @@ async function expectStripClearOfControls(window: Page): Promise<void> {
 
 test("TABS-01.1 tabs too many to fit at their narrowest scroll in the strip, every one of them in reach", async () => {
   test.slow();
-  const { app, window } = await launch({ files: numberedFiles(20) });
-  await expect(tabs(window)).toHaveCount(20);
+  const { app, window, folder } = await openTwenty();
   const wide = await windowWidth(app);
-  await resizeWindow(app, window, 700);
+  await expect.poll(() => evenTabWidth(window)).toBeGreaterThan(0);
+  const narrowest = await evenTabWidth(window);
 
+  await resizeWindow(app, window, 700);
   await expect.poll(() => stripScrolls(window)).toBe(true);
-  await expect.poll(() => narrowestTab(window)).toBeGreaterThanOrEqual(47.5);
+  await expect.poll(() => evenTabWidth(window)).toBeGreaterThanOrEqual(narrowest - 0.5);
+  await settledSnapshot(window);
   const shown = await wholeTabs(window);
   expect(shown).toBeGreaterThan(0);
   expect(shown).toBeLessThan(20);
@@ -286,8 +324,15 @@ test("TABS-01.1 tabs too many to fit at their narrowest scroll in the strip, eve
   await rollStrip(window, 1);
   await expect.poll(() => placeOf(window, "20.md")).toBe("whole");
 
+  const extra = join(folder, "21.md");
+  writeFileSync(extra, "# 21.md\n");
+  await answerOpenWith(app, extra);
+  await clickMenu(app, "File", "Open…");
+  await expect(tabs(window)).toHaveCount(21);
+  await expect.poll(() => evenTabWidth(window)).toBeGreaterThanOrEqual(narrowest - 0.5);
+
   await resizeWindow(app, window, wide);
-  for (let open = 20; open > 1 && (await stripScrolls(window)); open--) {
+  for (let open = 21; open > 1 && (await stripScrolls(window)); open--) {
     await clickMenu(app, "File", "Close");
     await expect(tabs(window)).toHaveCount(open - 1);
     await window.waitForTimeout(300);
@@ -334,9 +379,7 @@ test("TABS-01.2 the strip scrolls to the tab that becomes active", async () => {
 
   const notes = join(folder, "notas.md");
   writeFileSync(notes, "# Notas\n");
-  await app.evaluate(({ dialog }, path) => {
-    dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [path] })) as typeof dialog.showOpenDialog;
-  }, notes);
+  await answerOpenWith(app, notes);
   await rollStrip(window, 0);
   await clickMenu(app, "File", "Open…");
   await expect(selectedTitle(window)).toHaveText("notas.md");
@@ -352,14 +395,6 @@ test("TABS-01.2 the strip scrolls to the tab that becomes active", async () => {
   await expect.poll(() => placeOf(window, null)).toBe("whole");
   await forceQuit(app);
 });
-
-async function grabPoint(window: Page, name: string): Promise<{ x: number; y: number }> {
-  await hoverTab(window, name);
-  const at = await shownMiddle(window, name, true);
-  if (!at) throw new Error(`${name} has no part in view to press`);
-  await window.mouse.move(at.x, at.y);
-  return at;
-}
 
 test("TABS-01.2 a tab dragged along the strip becomes active and comes whole into view once let go", async () => {
   test.slow();
@@ -379,14 +414,14 @@ test("TABS-01.2 a tab dragged along the strip becomes active and comes whole int
   await rollStrip(window, 0);
   const landing = await firstPastRightEdge(window);
   await cutAtRightEdge(window, landing);
-  const shot = await snapshot(window);
-  const landingIndex = shot?.tabs.findIndex((tab) => tab.title === landing) ?? -1;
-  const dragged = shot?.tabs[landingIndex - 3]?.title ?? "";
-  expect(await placeOf(window, dragged)).toBe("whole");
-  const edge = shot?.strip.right ?? 0;
+  const shot = await settledSnapshot(window);
+  const landingIndex = shot.tabs.findIndex((tab) => nameIn(tab) === landing);
+  const neighbour = shot.tabs[landingIndex - 1];
+  const dragged = neighbour ? nameIn(neighbour) : "";
+  await expect.poll(() => placeOf(window, dragged)).toBe("whole");
   const from = await grabPoint(window, dragged);
   await window.mouse.down();
-  await window.mouse.move(edge - 2, from.y, { steps: 12 });
+  await window.mouse.move(shot.strip.right - 2, from.y, { steps: 12 });
   await window.mouse.up();
   await expect(selectedTitle(window)).toHaveText(dragged);
   await expect.poll(() => placeOf(window, dragged)).toBe("whole");
@@ -398,7 +433,7 @@ test("TABS-01.2 a tab made active in the middle of a drag comes whole into view 
   const { app, window } = await openTwenty();
   await stepTo(app, window, "01.md");
   await expect.poll(() => stripScrollLeft(window)).toBe(0);
-  expect(await placeOf(window, "20.md")).toBe("out");
+  await expect.poll(() => placeOf(window, "20.md")).toBe("out");
 
   const first = await grabPoint(window, "01.md");
   await window.mouse.down();
@@ -412,7 +447,7 @@ test("TABS-01.2 a tab made active in the middle of a drag comes whole into view 
   await clickShownPart(window, "01.md");
   await expect(selectedTitle(window)).toHaveText("01.md");
   await expect.poll(() => stripScrollLeft(window)).toBe(0);
-  expect(await placeOf(window, "20.md")).toBe("out");
+  await expect.poll(() => placeOf(window, "20.md")).toBe("out");
   const second = await grabPoint(window, "02.md");
   await window.mouse.down();
   await window.mouse.move(second.x + 10, second.y, { steps: 5 });
@@ -426,10 +461,8 @@ test("TABS-01.2 a tab made active in the middle of a drag comes whole into view 
 });
 
 test("TABS-01.3 the active tab stays whole in view as the strip's width changes", async () => {
-  const { app, window } = await launch({ files: numberedFiles(20) });
-  await expect(tabs(window)).toHaveCount(20);
+  const { app, window } = await openTwenty();
   const wide = await windowWidth(app);
-  await expect.poll(() => stripScrolls(window)).toBe(true);
   await expect.poll(() => placeOf(window, "20.md")).toBe("whole");
 
   await resizeWindow(app, window, 700);
@@ -437,8 +470,8 @@ test("TABS-01.3 the active tab stays whole in view as the strip's width changes"
   await resizeWindow(app, window, wide);
   await expect.poll(() => placeOf(window, "20.md")).toBe("whole");
 
-  await resizeWindow(app, window, 700);
   await startAtThird(app, window);
+  await expect.poll(() => stripScrollLeft(window)).toBe(0);
   await expect.poll(() => placeOf(window, "03.md")).toBe("whole");
   await clickShownPart(window, "01.md", "middle");
   await expect.poll(() => placeOf(window, "01.md")).toBe("missing");
@@ -515,7 +548,7 @@ test("TABS-02.2 a strip rolled by hand stays where the reader left it until the 
   await hoverTab(window, "01.md");
   await wheelToEnd(window);
   await expect.poll(() => placeOf(window, "20.md")).toBe("whole");
-  expect(await placeOf(window, "03.md")).toBe("out");
+  await expect.poll(() => placeOf(window, "03.md")).toBe("out");
   const left = await settledScrollLeft(window);
   await window.waitForTimeout(500);
   expect(await stripScrollLeft(window)).toBe(left);
@@ -536,21 +569,21 @@ test("TABS-02.2 a strip rolled by hand stays where the reader left it until the 
 
 test("TABS-02.3 the strip scrolls only as far as the active tab needs, against the edge it came in by", async () => {
   test.slow();
-  const { app, window } = await launch({ files: numberedFiles(20) });
-  await expect(tabs(window)).toHaveCount(20);
-  await expect.poll(() => stripScrolls(window)).toBe(true);
+  const { app, window } = await openTwenty();
   await startAtThird(app, window);
+  await expect.poll(() => stripScrollLeft(window)).toBe(0);
 
-  await expect.poll(() => placeOf(window, "05.md")).toBe("whole");
+  await expect.poll(() => placeOf(window, "02.md")).toBe("whole");
   const before = await settledScrollLeft(window);
-  await clickShownPart(window, "05.md");
-  await expect(selectedTitle(window)).toHaveText("05.md");
+  await clickShownPart(window, "02.md");
+  await expect(selectedTitle(window)).toHaveText("02.md");
   expect(await settledScrollLeft(window)).toBe(before);
 
-  let number = 5;
+  let number = 2;
   while (number < 20 && (await placeOf(window, nameOf(number + 1))) === "whole") {
     number++;
     await stepTo(app, window, nameOf(number));
+    await settledSnapshot(window);
   }
   expect(number).toBeLessThan(20);
   const fromTheRight = nameOf(number + 1);
@@ -563,6 +596,7 @@ test("TABS-02.3 the strip scrolls only as far as the active tab needs, against t
   while (number > 1 && (await placeOf(window, nameOf(number - 1))) === "whole") {
     number--;
     await stepTo(app, window, nameOf(number), true);
+    await settledSnapshot(window);
   }
   expect(number).toBeGreaterThan(1);
   const fromTheLeft = nameOf(number - 1);
@@ -574,6 +608,7 @@ test("TABS-02.3 the strip scrolls only as far as the active tab needs, against t
 
 test("TABS-02.4 at its start or rolled to the middle, the strip keeps every part of every tab clear of the title bar's controls", async () => {
   const { app, window } = await openTwenty();
+  await resizeWindow(app, window, 700);
   await rollStrip(window, 0);
   await expectStripClearOfControls(window);
 

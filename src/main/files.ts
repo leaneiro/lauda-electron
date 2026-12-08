@@ -1,6 +1,6 @@
 import { existsSync, type FSWatcher, watch } from "node:fs";
 import { readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
-import { basename, dirname, join } from "node:path";
+import { basename, dirname, isAbsolute, join } from "node:path";
 import { isInsideTrash, type TrashPlaces } from "../shared/document";
 import { logFailure } from "./log";
 import { type FileIdentity, findIn, findInTrash, identityOf, isSameFile, trashPlacesOf } from "./trash";
@@ -193,7 +193,19 @@ export class DocumentWatcher {
   ): FSWatcher | undefined {
     try {
       const watcher = watch(folder, (_event, changed) => {
-        if (name && changed && changed.toString() !== name) return;
+        const changedName = changed?.toString();
+        // On Windows, a folder deleted while watched is told as a change
+        // named with the folder's own path, over and over while the watcher
+        // is open: the look after it never came, and the process spun (seen
+        // in the Windows test machine). It is a change to look at, and the
+        // watcher is let go, as one that fails.
+        if (changedName && isAbsolute(changedName)) {
+          watcher.close();
+          onFailure();
+          onEvent();
+          return;
+        }
+        if (name && changedName && changedName !== name) return;
         onEvent();
       });
       watcher.on("error", (error) => {

@@ -128,6 +128,10 @@ Each sentence is a rule in `.dependency-cruiser.cjs`, and
   events declared in `src/shared/ipc.ts`, typed on both sides. The
   preview's page and the worker speak through `preview-protocol.ts` and
   `worker-protocol.ts` the same way.
+- An event that reaches the window before its page listens for it is
+  lost. So the main process holds what it has for a new page (the files of
+  a launch, the welcome guide) until the page says it listens
+  (`window:listening`), the last thing the page does as it starts.
 - The window's parts get the bridge, the strings and the platform from
   the `WindowContext` handed to their constructors, never from a module,
   so a test can build one with a context of its own (see

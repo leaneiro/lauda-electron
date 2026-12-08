@@ -60,7 +60,6 @@ const buildInfo: { version: string; gitHash: string } = (() => {
 let settings: SettingsStore;
 let recentFiles: RecentFiles;
 let strings: Strings;
-/// Set once the window's page answered app:init; opening waits for it.
 /// Files asked for before the app was ready (the Finder, the command line).
 const filesToOpen: string[] = [];
 let isReady = false;
@@ -299,8 +298,7 @@ function windowFor(event: IpcMainInvokeEvent): BrowserWindow {
 }
 
 function registerRequests(): void {
-  handle("app:init", (event) => {
-    documentWindow.pageAskedForState(event.sender);
+  handle("app:init", () => {
     // LAUDA_PLATFORM lays the window out as on another system, to look at
     // its title bar while developing; the menus and dialogs stay this one's.
     const platform = targetPlatform();
@@ -321,6 +319,7 @@ function registerRequests(): void {
       // A link that isn't a URL goes nowhere, as a click on it should.
     }
   });
+  handle("window:listening", (event) => documentWindow.pageListens(event.sender));
   handle("app:read-clipboard", () => clipboard.readText());
   handle("app:log-failure", (_event, what, kind) => logWindowFailure(what, kind));
   handle("app:open-files", (_event, paths) =>

@@ -140,15 +140,24 @@ const typing = EditorView.inputHandler.of((view, from, to, text) => {
   return false;
 });
 
+/// The pair a dead key still has to make, by editor (see composedPairs).
+const pendingPairs = new WeakMap<EditorView, () => void>();
+
 /// A key an input method composes first, like the backtick on a Brazilian
 /// keyboard: it reaches the text before it is known, so the pair is made
 /// once the composition ends, over the character it left (AutoPairing's
-/// composing case, as the native editor handles a dead key).
+/// composing case, as the native editor handles a dead key). That is at the
+/// next frame, once the editor has read the character, or at the next key
+/// if it comes first: on a busy machine a frame came after the keys typed
+/// next, which went in before the pair and left it unmade, or a closing
+/// backtick doubled (seen in the macOS test machine).
 const composedPairs = EditorView.domEventHandlers({
   compositionend(event, view) {
     const typed = event.data;
     if (!typed || [...typed].length !== 1) return false;
-    requestAnimationFrame(() => {
+    const makePair = () => {
+      if (pendingPairs.get(view) !== makePair) return;
+      pendingPairs.delete(view);
       if (view.composing) return;
       const head = view.state.selection.main.head;
       const from = head - typed.length;
@@ -171,7 +180,13 @@ const composedPairs = EditorView.domEventHandlers({
           ...(pairing.opensPairAt !== undefined ? [opensPair.of(pairing.opensPairAt)] : []),
         ],
       });
-    });
+    };
+    pendingPairs.set(view, makePair);
+    requestAnimationFrame(makePair);
+    return false;
+  },
+  keydown(_event, view) {
+    pendingPairs.get(view)?.();
     return false;
   },
 });

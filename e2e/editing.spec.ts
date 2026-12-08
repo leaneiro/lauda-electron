@@ -7,14 +7,21 @@ import { clickMenu, forceQuit, launch, outOfSight, previewFrame } from "./launch
 test("a backtick from a dead key pairs and closes, as on a Brazilian keyboard", async () => {
   const { app, window } = await launch({ files: { "dead.md": "" } });
   await window.locator(".cm-content").click();
+  // Every frame comes late, as on a busy machine, and the next key comes at
+  // once: the pair is made before that key all the same.
+  await window.evaluate(() => {
+    const page = globalThis as unknown as Window;
+    page.requestAnimationFrame = (callback) => page.setTimeout(() => callback(performance.now()), 500);
+    page.cancelAnimationFrame = (frame) => page.clearTimeout(frame);
+  });
   const cdp = await window.context().newCDPSession(window);
   const deadKey = async (character: string) => {
     await cdp.send("Input.imeSetComposition", { text: character, selectionStart: 1, selectionEnd: 1 });
     await cdp.send("Input.insertText", { text: character });
-    await window.waitForTimeout(80);
   };
   await deadKey("`");
   await window.keyboard.type("code");
+  await expect(window.locator(".cm-content")).toHaveText("`code`");
   await deadKey("`");
   await window.keyboard.type(" after");
   await expect(window.locator(".cm-content")).toHaveText("`code` after");

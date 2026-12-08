@@ -606,6 +606,42 @@ test("TABS-02.3 the strip scrolls only as far as the active tab needs, against t
   await forceQuit(app);
 });
 
+test("TABS-01.2 TABS-02.3 the arrow keys walk the tabs and the strip follows, against the edge the tab came in by", async () => {
+  test.slow();
+  const { app, window } = await openTwenty();
+  await stepTo(app, window, "01.md");
+  await expect.poll(() => stripScrollLeft(window)).toBe(0);
+  await settledSnapshot(window);
+  await window.locator(".tab.is-selected").focus();
+
+  let number = 1;
+  while (number < 20 && (await placeOf(window, nameOf(number + 1))) === "whole") {
+    number++;
+    await window.keyboard.press("ArrowRight");
+    await expect(selectedTitle(window)).toHaveText(nameOf(number));
+    await settledSnapshot(window);
+  }
+  expect(number).toBeLessThan(20);
+  const fromTheRight = nameOf(number + 1);
+  await window.keyboard.press("ArrowRight");
+  await expect(selectedTitle(window)).toHaveText(fromTheRight);
+  await settledSnapshot(window);
+  await expect.poll(() => placeOf(window, fromTheRight)).toBe("whole");
+  expect((await gapsToEdges(window, fromTheRight))?.right).toBeLessThanOrEqual(8);
+
+  await window.keyboard.press("End");
+  await expect(selectedTitle(window)).toHaveText("20.md");
+  await settledSnapshot(window);
+  await expect.poll(() => placeOf(window, "20.md")).toBe("whole");
+
+  await window.keyboard.press("Home");
+  await expect(selectedTitle(window)).toHaveText("01.md");
+  await settledSnapshot(window);
+  await expect.poll(() => placeOf(window, "01.md")).toBe("whole");
+  expect((await gapsToEdges(window, "01.md"))?.left).toBeLessThanOrEqual(8);
+  await forceQuit(app);
+});
+
 test("TABS-02.4 at its start or rolled to the middle, the strip keeps every part of every tab clear of the title bar's controls", async () => {
   const { app, window } = await openTwenty();
   await resizeWindow(app, window, 700);

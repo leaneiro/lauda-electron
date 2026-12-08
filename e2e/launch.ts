@@ -64,7 +64,10 @@ export async function launch(
     },
   });
   const window = await app.firstWindow();
-  await window.waitForSelector("#titlebar");
+  // The page is up, not only its HTML: it takes the platform's look and
+  // sets its listeners up in one go (app.ts), so what a test does next
+  // reaches an app that has started.
+  await window.waitForSelector("body[class*='platform-']");
   return { app, window, folder: documents, trash };
 }
 

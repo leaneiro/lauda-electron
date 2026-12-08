@@ -165,6 +165,12 @@ files. It compares each output with the golden file beside its input in
 anew, to be read before they are committed. A bug that came from a real
 file adds the file there first. `test/corpus/FONTES.md` says where each
 input comes from.
+`e2e/upgrade.spec.ts` opens what each published version left in its data
+folder (`e2e/upgrade/<version>/`, with a `state.md` of what the reader
+sees) and checks the app shows the same state. A new version reads the
+old files as they are, or moves them over with the same result. When a
+version is published, `e2e/upgrade.capture.ts` keeps its state: it runs
+on that version's build, as the file says.
 The end-to-end tests (Playwright) run the app with a data folder of its
 own, so nothing of the reader's is touched, and a folder that stands for
 the Trash (`LAUDA_TRASH`), so the real one never is. A test never writes

@@ -1,0 +1,8 @@
+{
+  "files": [
+    "{{docs}}/chapter-1.md",
+    "{{docs}}/notes/README.md",
+    "{{docs}}/work/README.md"
+  ],
+  "selected": "{{docs}}/notes/README.md"
+}

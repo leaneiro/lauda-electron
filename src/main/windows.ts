@@ -8,6 +8,7 @@ import { readWindowState, windowStateFile } from "./store";
 import { tabKeyCommand } from "./tab-keys";
 
 const isMac = process.platform === "darwin";
+const isLinux = process.platform === "linux";
 
 /// For the end-to-end tests (LAUDA_OFFSCREEN): the windows keep out of the
 /// reader's way, as far as the system allows. They are wholly see-through,
@@ -19,7 +20,9 @@ const isMac = process.platform === "darwin";
 /// where they open, so where a window opens is still tested there. The
 /// tests reach the windows through the page, which none of this changes.
 /// Measured on macOS; on Linux a window can't be made see-through, and
-/// shows.
+/// shows: made wholly see-through there, it stopped drawing, and its page
+/// had a frame about once a second, which no animation or scroll test
+/// survived (measured in the Ubuntu test machine, under Xvfb).
 export const isOffscreen = process.env.LAUDA_OFFSCREEN === "1";
 const offscreenCorner = -20_000;
 
@@ -29,7 +32,7 @@ function reveal(window: BrowserWindow): void {
     window.show();
     return;
   }
-  window.setOpacity(0);
+  if (!isLinux) window.setOpacity(0);
   window.setIgnoreMouseEvents(true);
   if (isMac) window.setPosition(offscreenCorner, offscreenCorner);
   window.showInactive();

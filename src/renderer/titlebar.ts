@@ -31,13 +31,13 @@ export class TitleBar {
   private readonly tabs = new Map<string, HTMLElement>();
   private readonly drag: TabDragging;
   /// The selected tab stays in view as the strip narrows or widens and as a
-  /// closed tab shrinks away beside it (TABS-01.3). A tab coming in is
-  /// selected, and brought into view as such: observing it would also bring
-  /// the selected one back a frame later, over a scroll by hand.
+  /// closed tab shrinks away beside it (TABS-01.3). New tabs aren't
+  /// observed: an observer's first report comes a frame later and would undo
+  /// a scroll by hand.
   private readonly resizes = new ResizeObserver(() => this.revealSelected());
-  /// The tab last brought into view: the strip follows the selection when
-  /// it changes, not while the reader scrolls it by hand (TABS-02.2).
-  private revealedId: string | null = null;
+  /// The selection the strip last followed: it follows the selection when it
+  /// changes, not while the reader scrolls it by hand (TABS-02.2).
+  private followedId: string | null = null;
 
   constructor(
     private readonly context: WindowContext,
@@ -64,7 +64,7 @@ export class TitleBar {
       (mode, by) => workspace.setViewMode(mode, by === "keys" ? "stays" : "follows"),
     );
 
-    this.drag = new TabDragging(this.strip, workspace);
+    this.drag = new TabDragging(this.strip, workspace, () => this.revealSelected());
     // The tabs are one stop for the keyboard, the selected tab; the arrows
     // move between them, selecting as they go, and Return goes to the
     // document.
@@ -152,15 +152,16 @@ export class TitleBar {
     }
 
     // Last, once the picker has taken its place beside the strip.
-    if ((selected?.id ?? null) !== this.revealedId) this.revealSelected();
+    if ((selected?.id ?? null) !== this.followedId) this.revealSelected();
   }
 
   /// Scrolls the strip as little as it takes to bring the selected tab
   /// wholly into view, its focus ring included (TABS-01.2, TABS-02.3). A tab
-  /// being dragged stays under the pointer instead.
+  /// being dragged stays under the pointer instead, and comes into view
+  /// once it is let go (TabDragging).
   private revealSelected(): void {
     const selected = this.workspace.selected;
-    this.revealedId = selected?.id ?? null;
+    this.followedId = selected?.id ?? null;
     const tab = selected && this.tabs.get(selected.id);
     if (!tab || this.strip.hidden || tab.classList.contains("is-dragged")) return;
     // The strip's padding is the room the ring and the shadow take.

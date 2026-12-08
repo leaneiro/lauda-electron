@@ -17,6 +17,9 @@ export class TabDragging {
   constructor(
     private readonly strip: HTMLElement,
     private readonly workspace: Workspace,
+    /// Brings the selected tab into view, which a drag holds off until the
+    /// tab is let go (TABS-01.2).
+    private readonly revealSelected: () => void,
   ) {}
 
   /// A tab opened or closed during a drag changes the places it measures
@@ -110,12 +113,16 @@ export class TabDragging {
   /// The end of a drag, with a new order or without one: every tab slides
   /// from where it is drawn into its place in the order that stands, the
   /// dragged one from under the pointer and over the others until it is
-  /// there.
+  /// there, in a strip scrolled to show it whole.
   private settle(tabs: HTMLElement[], tab: HTMLElement, reorder: (() => void) | null): void {
     const before = tabs.map((each) => each.getBoundingClientRect().left);
     this.strip.classList.add("is-settling");
+    tab.classList.replace("is-dragged", "is-landing");
     for (const each of tabs) each.style.transform = "";
     reorder?.();
+    // Scrolled before the places are measured, the slide takes the scroll
+    // in, and nothing jumps.
+    this.revealSelected();
     const shifts = tabs.map((each, index) => (before[index] ?? 0) - each.getBoundingClientRect().left);
     tabs.forEach((each, index) => {
       each.style.transform = `translateX(${shifts[index]}px)`;
@@ -125,7 +132,6 @@ export class TabDragging {
     // new places instead of to them.
     tab.getBoundingClientRect();
     this.strip.classList.remove("is-settling");
-    tab.classList.replace("is-dragged", "is-landing");
     requestAnimationFrame(() => {
       for (const each of tabs) each.style.transform = "";
     });

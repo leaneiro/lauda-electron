@@ -880,6 +880,10 @@ test("the chain on the divider parts the panes and rejoins them at the preview",
   // The pointer goes to the divider away from its middle: at the middle the
   // chain comes up under it and is what receives it, which the hover waits
   // out.
+  // The test machine's own pointer may already be on the divider: under
+  // Xvfb it rests in the middle of the screen, where a centred window has
+  // its divider. The page's pointer starts away from it.
+  await window.mouse.move(0, 0);
   await expect(window.locator(".document:not([hidden]) .divider")).toHaveClass(/has-room/);
   await expect(chain).toHaveCSS("opacity", "0");
   await window.locator(".document:not([hidden]) .divider-handle").hover({ position: { x: 5, y: 80 } });

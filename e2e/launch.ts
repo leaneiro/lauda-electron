@@ -1,6 +1,6 @@
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { type ElectronApplication, _electron as electron, type Page } from "@playwright/test";
 
 /// The app's windows stay out of sight and never take the keyboard from
@@ -18,22 +18,34 @@ export interface Launched {
 
 /// Starts the built app with a data folder of its own (so nothing the
 /// reader has is touched) and, optionally, files to open and where the
-/// window was left.
+/// window was left. A file's name may hold folders ("notes/README.md"), and
+/// its contents may be bytes, written as they are (another encoding, a BOM).
 export async function launch(
-  options: { files?: Record<string, string>; settings?: object; locale?: string; windowState?: object } = {},
+  options: {
+    files?: Record<string, string | Uint8Array>;
+    settings?: object;
+    locale?: string;
+    windowState?: object;
+    /// A data folder made beforehand, as an older version left it, used as
+    /// it is: no settings or window state are written into it.
+    userData?: string;
+  } = {},
 ): Promise<Launched> {
   const folder = mkdtempSync(join(tmpdir(), "lauda-e2e-"));
-  const userData = join(folder, "user-data");
+  const userData = options.userData ?? join(folder, "user-data");
   const documents = join(folder, "docs");
   const trash = join(folder, "bin");
   mkdirSync(documents, { recursive: true });
   mkdirSync(trash, { recursive: true });
-  mkdirSync(userData, { recursive: true });
-  writeFileSync(join(userData, "settings.json"), JSON.stringify({ hasShownWelcomeGuide: true, ...options.settings }));
-  if (options.windowState) writeFileSync(join(userData, "window-state.json"), JSON.stringify(options.windowState));
-  const paths = Object.entries(options.files ?? {}).map(([name, text]) => {
+  if (!options.userData) {
+    mkdirSync(userData, { recursive: true });
+    writeFileSync(join(userData, "settings.json"), JSON.stringify({ hasShownWelcomeGuide: true, ...options.settings }));
+    if (options.windowState) writeFileSync(join(userData, "window-state.json"), JSON.stringify(options.windowState));
+  }
+  const paths = Object.entries(options.files ?? {}).map(([name, contents]) => {
     const path = join(documents, name);
-    writeFileSync(path, text);
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, contents);
     return path;
   });
   // LAUDA_EXECUTABLE runs the tests against a packaged app instead.

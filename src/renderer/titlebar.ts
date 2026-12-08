@@ -35,9 +35,12 @@ export class TitleBar {
   /// observed: an observer's first report comes a frame later and would undo
   /// a scroll by hand.
   private readonly resizes = new ResizeObserver(() => this.revealSelected("resize"));
-  /// A tab's name is fitted to it again whenever the tab changes width.
+  /// A tab's name is fitted to the room inside it, as the tab comes, is
+  /// renamed or changes width: the observer measures that room exactly.
   private readonly nameRooms = new ResizeObserver((entries) => {
-    for (const { target } of entries) if (target instanceof HTMLElement) this.fitName(target);
+    for (const { target, contentRect } of entries) {
+      if (target instanceof HTMLElement) this.fitName(target, contentRect.width);
+    }
   });
   /// Measures names in the tabs' own font, to shorten one that doesn't fit.
   private readonly measure = document.createElement("canvas").getContext("2d");
@@ -210,14 +213,12 @@ export class TitleBar {
     );
   }
 
-  /// Shows as much of a tab's name as fits it, shortened in the middle as
+  /// Shows as much of a tab's name as fits `room`, shortened in the middle as
   /// the native tab's is. The whole name stays the tab's label.
-  private fitName(tab: HTMLElement): void {
+  private fitName(tab: HTMLElement, room: number): void {
     const title = tab.querySelector<HTMLElement>(".tab-title");
     const name = tab.getAttribute("aria-label") ?? "";
     if (!title || !this.measure || tab.classList.contains("is-leaving")) return;
-    const style = getComputedStyle(tab);
-    const room = tab.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
     const measure = this.measure;
     measure.font = getComputedStyle(title).font;
     const shown = truncateMiddle(name, (text) => measure.measureText(text).width <= room);
@@ -311,7 +312,11 @@ export class TitleBar {
     tab.classList.toggle("clear", !isSelected);
     tab.classList.toggle("is-edited", document.isEdited);
     tab.title = document.filePath ?? document.title;
-    if (renamed) this.fitName(tab);
+    if (renamed) {
+      // Observed anew, the tab is measured and its name fitted before it is drawn.
+      this.nameRooms.unobserve(tab);
+      this.nameRooms.observe(tab);
+    }
     const close = tab.querySelector<HTMLElement>(".tab-close");
     close?.setAttribute(
       "aria-label",

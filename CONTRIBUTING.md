@@ -27,14 +27,100 @@ for example `fix(preview): …` or `feat(editor): …`.
   anything reaching for either fails to compile there. A rule that decides
   something goes here, with its tests, and the window or the main process
   only carries it out.
-- **`src/main`** is the main process (Node). **`src/renderer`** is the
-  window (DOM, no Node), **`src/worker`** the worker that renders and
-  counts documents off the window's thread, **`src/preview`** the script
-  inside the preview's page, and
-  **`src/preload`** the bridge between window and main process. Each
-  folder has a tsconfig with the libraries of the place it runs.
-- Rules ported from the native app say which Swift file they come from,
-  and their tests keep the native tests' cases and expected values.
+- **`src/main`** is the main process (Node and Electron): the windows,
+  menus, dialogs, files and the Trash, export, what the app keeps between
+  launches (`store.ts`), the log, and the answers to the window's requests
+  (`requests/`). No DOM.
+- **`src/preload`** is the bridge between window and main process: named
+  requests and events, and the path of a dropped file. Nothing else.
+- **`src/renderer`** is the window and the Settings window (DOM, no
+  Node): the title bar and tabs, the editor (`editor/`, which wraps
+  CodeMirror), the preview's host, find, the status bar. It reaches files
+  only by asking the main process.
+- **`src/worker`** is the worker that renders and counts documents off the
+  window's thread, with the rules of `src/shared`.
+- **`src/preview`** is the script inside the preview's page.
+- **`test/`** holds the unit tests, in folders named after the part they
+  test, and **`e2e/`** the end-to-end tests, which drive the built app.
+- Each folder of `src` has a tsconfig with the libraries of the place it
+  runs. Rules ported from the native app say which Swift file they come
+  from, and their tests keep the native tests' cases and expected values.
+
+### Boundaries
+
+Each sentence is a rule in `.dependency-cruiser.cjs`, and
+`npx depcruise --config .dependency-cruiser.cjs src e2e` checks them all.
+
+- `src/shared` imports only from `src/shared`, the string catalogs in
+  `resources/locales` and the Markdown parser's packages: no Node module,
+  no Electron, no other part of the app.
+- `src/main` imports nothing from `src/renderer`, `src/preload`,
+  `src/preview` or `src/worker`: what the processes share lives in
+  `src/shared`.
+- `src/preload` imports only from `src/preload`, `src/shared` and
+  `electron`.
+- `src/renderer` imports only from `src/renderer`, `src/shared`,
+  CodeMirror and the bridge's type in `src/preload/bridge.ts`: no
+  Electron, no Node module, nothing of the main process, the worker or
+  the preview.
+- The window imports the bridge as a type only: the bridge itself comes in
+  the `WindowContext`, never from a module.
+- `src/worker` imports only from `src/worker` and `src/shared`, and
+  `src/preview` only from `src/preview` and `src/shared`.
+- Only `src/renderer/editor` imports CodeMirror: the rest of the window
+  works through its `Editor`.
+- Only `src/shared/markdown/parser.ts` imports micromark and
+  from-markdown (see "Staying in step with the native app"): the rest of
+  the app reads Markdown through `parseDocument`.
+- Only `src/shared/i18n.ts` imports the string catalogs.
+- Nothing in `src` imports from `test` or `e2e`, and `e2e` imports nothing
+  from `src`: it runs the built app and reaches it through its windows and
+  menus.
+
+### One way to do each thing
+
+- **Settings**: `SettingsStore` in `src/main/store.ts`, read through
+  `sanitizeSettings` (`src/shared/settings.ts`), so a value missing, of
+  the wrong type or out of range falls back to its default. The window
+  changes them with `settings:set` and hears `settings:changed`. The rest
+  the app keeps between launches (where the window was, the open tabs,
+  the recent files) is a `JSONFile` in the same data folder, read as
+  defensively.
+- **Window and main process**: a request or an event in
+  `src/shared/ipc.ts`, answered through `handle` in
+  `src/main/requests/handle.ts`, which refuses any page but the app's
+  own. See "The bridge and the files".
+- **Window, worker and preview**: the messages of `worker-protocol.ts` and
+  `preview-protocol.ts`.
+- **Files**: read with `readText` and written with `writeAtomically`, both
+  in `src/main/files.ts`, for documents and exports alike.
+- **Errors**: the reader sees a message box from `src/main/dialogs.ts`
+  (`showError`, `showWarning`), which the window asks for with
+  `doc:show-error`. The log gets one line from `logFailure`
+  (`src/main/log.ts`), with the error's code or kind and never a path or
+  a document's text.
+- **State**: the window's documents and tabs live in `Workspace`
+  (`src/renderer/workspace.ts`), each document in `LaudaDocument`
+  (`src/renderer/document.ts`). The main process keeps only what it needs
+  to answer: the files it handed out, the watchers, the recent files.
+- **Interface text**: `Strings.t` from `src/shared/i18n.ts`, keyed by the
+  native app's English. The catalogs are the native app's (see "Staying in
+  step with the native app"), and this edition's own keys live in
+  `resources/locales/app.json`.
+- **Network**: none of the app's own. Links open in the browser, with the
+  schemes in `content-policy.ts`.
+
+### Avoided on purpose
+
+- Node in the window: the pages run sandboxed, and the window reaches a
+  file only by asking about one the main process handed it (see "The
+  bridge and the files").
+- A script of the document's own in the preview (see "The preview").
+- Wayland on Linux (see "Platform traps").
+- Updating the parser's packages in passing: they are pinned (see
+  "Staying in step with the native app").
+- A file's name or a document's text in the log (`describeFailure` in
+  `src/main/log-line.ts`).
 
 ## The bridge and the files
 

@@ -13,10 +13,16 @@ const dragThreshold = 4;
 export class TabDragging {
   /// Ends the press or the drag under way, if any, without a new order.
   private stop: (() => void) | null = null;
+  /// Whether the last press on a tab became a drag. Let go, a drag is no
+  /// click, as natively, even one that a tab opening ended under it.
+  private dragged = false;
 
   constructor(
     private readonly strip: HTMLElement,
     private readonly workspace: Workspace,
+    /// Brings the selected tab into view, which a drag holds off until the
+    /// tab is let go (TABS-01.2).
+    private readonly revealSelected: () => void,
   ) {}
 
   /// A tab opened or closed during a drag changes the places it measures
@@ -25,9 +31,16 @@ export class TabDragging {
     this.stop?.();
   }
 
+  /// Whether the click that comes as a press is let go is a click, or the
+  /// end of a drag.
+  get pressWasAClick(): boolean {
+    return !this.dragged;
+  }
+
   /// A press on a tab, which becomes a drag once the pointer moves sideways.
   /// The close button keeps its own presses.
   press(event: PointerEvent, tab: HTMLElement, document: LaudaDocument): void {
+    this.dragged = false;
     if (event.button !== 0 || (event.target instanceof Element && event.target.closest(".tab-close"))) return;
     // A tab on its way out takes room until it is gone, and the others slide
     // over it: a drag begun meanwhile would measure against moving places.
@@ -70,8 +83,10 @@ export class TabDragging {
         // Only a drag keeps the pointer: a press let go away from its tab
         // is no click, as before tabs could be dragged.
         tab.setPointerCapture(event.pointerId);
-        this.workspace.select(document);
+        // Marked before it is selected: the strip doesn't scroll a dragged
+        // tab into view, which would pull it from under the pointer.
         tab.classList.add("is-dragged");
+        this.workspace.select(document);
       }
       tab.style.transform = `translateX(${drag.shift}px)`;
       tabs.forEach((other, index) => {
@@ -93,6 +108,7 @@ export class TabDragging {
       window.removeEventListener("pointerup", up);
       window.removeEventListener("pointercancel", cancelled);
       if (!dragging) return;
+      this.dragged = true;
       if (tab.hasPointerCapture(event.pointerId)) tab.releasePointerCapture(event.pointerId);
       const target = drag.target;
       this.settle(tabs, tab, drops && target !== from ? () => this.workspace.moveTab(document, target) : null);
@@ -108,12 +124,17 @@ export class TabDragging {
   /// The end of a drag, with a new order or without one: every tab slides
   /// from where it is drawn into its place in the order that stands, the
   /// dragged one from under the pointer and over the others until it is
-  /// there.
+  /// there, in a strip scrolled to show it whole.
   private settle(tabs: HTMLElement[], tab: HTMLElement, reorder: (() => void) | null): void {
     const before = tabs.map((each) => each.getBoundingClientRect().left);
     this.strip.classList.add("is-settling");
+    // No tab is dragged any more, so the reveal below goes ahead.
+    tab.classList.replace("is-dragged", "is-landing");
     for (const each of tabs) each.style.transform = "";
     reorder?.();
+    // Scrolled before the places are measured, the slide takes the scroll
+    // in, and nothing jumps.
+    this.revealSelected();
     const shifts = tabs.map((each, index) => (before[index] ?? 0) - each.getBoundingClientRect().left);
     tabs.forEach((each, index) => {
       each.style.transform = `translateX(${shifts[index]}px)`;
@@ -123,7 +144,6 @@ export class TabDragging {
     // new places instead of to them.
     tab.getBoundingClientRect();
     this.strip.classList.remove("is-settling");
-    tab.classList.replace("is-dragged", "is-landing");
     requestAnimationFrame(() => {
       for (const each of tabs) each.style.transform = "";
     });

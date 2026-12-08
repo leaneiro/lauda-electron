@@ -582,12 +582,25 @@ test("saving a new document adds .md and asks before replacing a file", async ()
   await forceQuit(app);
 });
 
-/// However many tabs are open, they share the title bar, narrowing as the
-/// native ones do, and none reaches under the controls.
-test("many tabs narrow to fit beside the controls", async () => {
-  const files = Object.fromEntries(Array.from({ length: 14 }, (_, i) => [`note-${i + 1}.md`, `# Note ${i + 1}\n`]));
+/// However many tabs are open, each keeps its name in view, shortened in the
+/// middle when it doesn't fit, as the native tabs do: tabs too many for the
+/// title bar scroll there, and none reaches under the controls.
+test("many tabs keep their names and stop short of the controls", async () => {
+  const long = "minutes-of-the-weekly-meeting-2026-12-08.md";
+  const files = {
+    [long]: "# Minutes\n",
+    ...Object.fromEntries(Array.from({ length: 14 }, (_, i) => [`note-${i + 1}.md`, `# Note ${i + 1}\n`])),
+  };
   const { app, window } = await launch({ files });
-  await expect(window.locator(".tab")).toHaveCount(14);
+  await expect(window.locator(".tab")).toHaveCount(15);
+  await expect
+    .poll(() =>
+      window
+        .locator(".tab-title")
+        .evaluateAll((titles) => titles.filter((title) => title.getBoundingClientRect().width < 1).length),
+    )
+    .toBe(0);
+  await expect(window.locator(`.tab[aria-label="${long}"] .tab-title`)).toHaveText(/^min.*….*md$/);
   await expect
     .poll(async () => {
       const lastTab = await window.locator(".tab").last().boundingBox();

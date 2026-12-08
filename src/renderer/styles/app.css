@@ -379,16 +379,25 @@ body.platform-darwin .window-title {
 /* MARK: - Tabs */
 
 .tab-strip {
+  /* A tab's offsetLeft is then its place in the strip's scrolled row. */
+  position: relative;
   display: flex;
   align-items: center;
   gap: 6px;
-  height: 28px;
+  /* The tabs' row, with room around it for the selected tab's shadow and
+     focus ring, which the margin gives back to the bar: the tabs stand
+     where the native ones do, and are cut that room past them. */
+  height: 40px;
+  padding: 6px;
+  margin: -6px;
   flex: 1 1 auto;
   min-width: 0;
-  /* However many tabs, none reaches under the controls; the margin keeps the
-     selected tab's shadow and focus ring. */
-  overflow: clip;
-  overflow-clip-margin: 6px;
+  /* Tabs that don't fit at their narrowest scroll sideways, and none
+     reaches under the controls (TABS-01, TABS-02.4). The wheel and the
+     trackpad scroll the strip (TitleBar): no scroll bar. */
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
   transition:
     opacity var(--mode-change) ease-out,
     transform var(--mode-change) ease-out;
@@ -399,12 +408,13 @@ body.platform-darwin .window-title {
   transform: scale(0.94);
   pointer-events: none;
 }
-/* Tabs share the strip, narrowing as more open, down to little more than
-   their close button, as the native ones do. */
+/* Tabs share the strip, narrowing as more open, down to the native ones'
+   narrowest, where each still shows its name (TitleBar shortens it in the
+   middle); more tabs than fit at that width scroll the strip. */
 .tab {
   position: relative;
   flex: 0 1 220px;
-  min-width: 48px;
+  min-width: 120px;
   max-width: 220px;
   height: 28px;
   border-radius: 14px;

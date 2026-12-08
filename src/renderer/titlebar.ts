@@ -1,6 +1,7 @@
 import type { TranslationKey } from "../shared/i18n";
 import { rowTarget } from "../shared/keyboard-row";
 import { previewWidths, type ViewMode } from "../shared/settings";
+import { type RevealCause, revealSlides, scrollRevealing, truncateMiddle, wheelShift } from "../shared/tab-strip";
 import { ChoiceGroup } from "./choice-group";
 import type { WindowContext } from "./context";
 import type { LaudaDocument } from "./document";
@@ -29,6 +30,25 @@ export class TitleBar {
   private readonly outlineButton = element("button", "glass-button glass outline-button");
   private readonly tabs = new Map<string, HTMLElement>();
   private readonly drag: TabDragging;
+  /// The selected tab stays in view as the strip narrows or widens and as a
+  /// closed tab shrinks away beside it (TABS-01.3). New tabs aren't
+  /// observed: an observer's first report comes a frame later and would undo
+  /// a scroll by hand.
+  private readonly resizes = new ResizeObserver(() => this.revealSelected("resize"));
+  /// A tab's name is fitted to the room inside it, as the tab comes, is
+  /// renamed or changes width: the observer measures that room exactly.
+  private readonly nameRooms = new ResizeObserver((entries) => {
+    for (const { target, contentRect } of entries) {
+      if (target instanceof HTMLElement) this.fitName(target, contentRect.width);
+    }
+  });
+  /// Measures names in the tabs' own font, to shorten one that doesn't fit.
+  private readonly measure = document.createElement("canvas").getContext("2d");
+  /// The tabs drawn sliding to where the strip has just scrolled.
+  private slides: Animation[] = [];
+  /// The selection the strip last followed: it follows the selection when it
+  /// changes, not while the reader scrolls it by hand (TABS-02.2).
+  private followedId: string | null = null;
 
   constructor(
     private readonly context: WindowContext,
@@ -55,13 +75,26 @@ export class TitleBar {
       (mode, by) => workspace.setViewMode(mode, by === "keys" ? "stays" : "follows"),
     );
 
-    this.drag = new TabDragging(this.strip, workspace);
+    this.drag = new TabDragging(this.strip, workspace, () => this.revealSelected("drop"));
     // The tabs are one stop for the keyboard, the selected tab; the arrows
     // move between them, selecting as they go, and Return goes to the
     // document.
     this.strip.setAttribute("role", "tablist");
     this.strip.setAttribute("aria-label", t("Open Documents"));
     this.strip.addEventListener("keydown", (event) => this.tabKey(event));
+    // Over the strip the wheel and the trackpad scroll it sideways, and
+    // nothing else, whichever way they turn (TABS-02.1). A dragged tab stays
+    // under the pointer.
+    this.strip.addEventListener(
+      "wheel",
+      (event) => {
+        event.preventDefault();
+        if (this.isDragging) return;
+        this.strip.scrollLeft += wheelShift(event.deltaX, event.deltaY);
+      },
+      { passive: false },
+    );
+    this.resizes.observe(this.strip);
 
     this.widthButton.innerHTML = widthLevelIcon(0);
     this.widthButton.addEventListener("click", () => workspace.cycleWidth());
@@ -130,6 +163,66 @@ export class TitleBar {
       column.style.width = `${size}px`;
       column.style.x = `${11 - size / 2}px`;
     }
+
+    // Last, once the picker has taken its place beside the strip.
+    if ((selected?.id ?? null) !== this.followedId) this.revealSelected("selection");
+  }
+
+  private get isDragging(): boolean {
+    return this.strip.querySelector(".tab.is-dragged") !== null;
+  }
+
+  /// Scrolls the strip as little as it takes to bring the selected tab
+  /// wholly into view, its focus ring included (TABS-01.2, TABS-02.3).
+  /// During a drag the strip holds still, so the dragged tab stays under the
+  /// pointer, and the drag's end brings the selected tab into view
+  /// (TabDragging). Until the strip has followed a selection, the next
+  /// render tries again. Whether it slides there or jumps is the native
+  /// strip's rule (`revealSlides`).
+  private revealSelected(cause: RevealCause): void {
+    const selected = this.workspace.selected;
+    const tab = selected && this.tabs.get(selected.id);
+    if (!tab || this.strip.hidden || this.isDragging) return;
+    this.followedId = selected.id;
+    // The strip's padding is the room the ring and the shadow take.
+    const ring = Number.parseFloat(getComputedStyle(this.strip).paddingLeft);
+    const from = this.strip.scrollLeft;
+    // Where the tab is laid out, not drawn: one still coming in is smaller.
+    this.strip.scrollLeft = scrollRevealing(
+      { left: tab.offsetLeft - ring, right: tab.offsetLeft + tab.offsetWidth + ring },
+      { scrollLeft: from, width: this.strip.clientWidth, scrollWidth: this.strip.scrollWidth },
+    );
+    const distance = this.strip.scrollLeft - from;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (distance !== 0 && revealSlides(cause, { reduced, tabsAreIn: this.workspace.tabsAreIn })) {
+      this.slide(distance);
+    }
+  }
+
+  /// The strip has already scrolled, so all the page measures is where it
+  /// arrives; only the drawing slides, every tab from where it was shown to
+  /// its place, as the native strip's offset eases out over a tab's
+  /// animation. A slide still on its way goes on from where it is.
+  private slide(distance: number): void {
+    const tabs = [...this.strip.querySelectorAll<HTMLElement>(".tab")];
+    const [first] = tabs;
+    const underway = first ? Number.parseFloat(getComputedStyle(first).translate) || 0 : 0;
+    for (const animation of this.slides) animation.cancel();
+    this.slides = tabs.map((each) =>
+      each.animate({ translate: [`${distance + underway}px`, "0px"] }, { duration: tabAnimation, easing: "ease-out" }),
+    );
+  }
+
+  /// Shows as much of a tab's name as fits `room`, shortened in the middle as
+  /// the native tab's is. The whole name stays the tab's label.
+  private fitName(tab: HTMLElement, room: number): void {
+    const title = tab.querySelector<HTMLElement>(".tab-title");
+    const name = tab.getAttribute("aria-label") ?? "";
+    if (!title || !this.measure || tab.classList.contains("is-leaving")) return;
+    const measure = this.measure;
+    measure.font = getComputedStyle(title).font;
+    const shown = truncateMiddle(name, (text) => measure.measureText(text).width <= room);
+    if (title.textContent !== shown) title.textContent = shown;
   }
 
   private renderTabs(): void {
@@ -144,7 +237,13 @@ export class TitleBar {
       // two go together, and fade where they stand as the strip goes with them.
       this.drag.cancel();
       tab.classList.add(documents.length === 0 ? "is-fading" : "is-leaving");
-      window.setTimeout(() => tab.remove(), tabAnimation);
+      // Shrinking away, it moves the tabs after it.
+      this.resizes.observe(tab);
+      window.setTimeout(() => {
+        this.resizes.unobserve(tab);
+        this.nameRooms.unobserve(tab);
+        tab.remove();
+      }, tabAnimation);
       this.tabs.delete(id);
     }
 
@@ -155,6 +254,7 @@ export class TitleBar {
         this.drag.cancel();
         tab = this.makeTab(document);
         this.tabs.set(document.id, tab);
+        this.nameRooms.observe(tab);
         if (this.workspace.tabsAreIn) {
           tab.classList.add("is-entering");
           const entering = tab;
@@ -180,7 +280,9 @@ export class TitleBar {
     close.innerHTML = `<span class="icon-x">${icons.close}</span><span class="icon-dot">${icons.dot}</span>`;
     const title = element("span", "tab-title");
     tab.append(close, title);
-    tab.addEventListener("click", () => this.workspace.select(document));
+    tab.addEventListener("click", () => {
+      if (this.drag.pressWasAClick) this.workspace.select(document);
+    });
     // Dragged along the strip, a tab takes a new place among the others.
     tab.addEventListener("pointerdown", (event) => this.drag.press(event, tab, document));
     // The wheel closes the tab it is clicked on, wherever on it.
@@ -205,12 +307,16 @@ export class TitleBar {
     tab.classList.toggle("is-selected", isSelected);
     tab.setAttribute("aria-selected", String(isSelected));
     tab.tabIndex = isSelected ? 0 : -1;
+    const renamed = tab.getAttribute("aria-label") !== document.title;
     tab.setAttribute("aria-label", document.title);
     tab.classList.toggle("clear", !isSelected);
     tab.classList.toggle("is-edited", document.isEdited);
     tab.title = document.filePath ?? document.title;
-    const title = tab.querySelector(".tab-title");
-    if (title && title.textContent !== document.title) title.textContent = document.title;
+    if (renamed) {
+      // Observed anew, the tab is measured and its name fitted before it is drawn.
+      this.nameRooms.unobserve(tab);
+      this.nameRooms.observe(tab);
+    }
     const close = tab.querySelector<HTMLElement>(".tab-close");
     close?.setAttribute(
       "aria-label",
@@ -231,7 +337,9 @@ export class TitleBar {
     if (!target) return;
     event.preventDefault();
     this.workspace.select(target, "stays");
-    this.tabs.get(target.id)?.focus();
+    // The strip has brought the tab into view, and is still sliding it
+    // there: the focus scrolling to where it is drawn would undo that.
+    this.tabs.get(target.id)?.focus({ preventScroll: true });
   }
 
   /// Windows and Linux draw the window's buttons over the right end of the

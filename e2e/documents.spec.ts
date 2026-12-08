@@ -537,7 +537,6 @@ test("closing the last tab closes the window and the app, and leaves no session"
   await quit;
   // The next launch starts anew rather than bringing the last tab back.
   expect(storedFiles()).toBe(0);
-  await forceQuit(app);
 });
 
 /// Linux's save panel keeps a name typed without an extension: the app adds

@@ -156,14 +156,16 @@ export class TitleBar {
   }
 
   /// Scrolls the strip as little as it takes to bring the selected tab
-  /// wholly into view, its focus ring included (TABS-01.2, TABS-02.3). A tab
-  /// being dragged stays under the pointer instead, and comes into view
-  /// once it is let go (TabDragging).
+  /// wholly into view, its focus ring included (TABS-01.2, TABS-02.3).
+  /// During a drag the strip holds still, so the dragged tab stays under the
+  /// pointer, and the drag's end brings the selected tab into view
+  /// (TabDragging). Until the strip has followed a selection, the next
+  /// render tries again.
   private revealSelected(): void {
     const selected = this.workspace.selected;
-    this.followedId = selected?.id ?? null;
     const tab = selected && this.tabs.get(selected.id);
-    if (!tab || this.strip.hidden || tab.classList.contains("is-dragged")) return;
+    if (!tab || this.strip.hidden || this.strip.querySelector(".tab.is-dragged")) return;
+    this.followedId = selected.id;
     // The strip's padding is the room the ring and the shadow take.
     const ring = Number.parseFloat(getComputedStyle(this.strip).paddingLeft);
     // Where the tab is laid out, not drawn: one still coming in is smaller.

@@ -117,6 +117,7 @@ export class TabDragging {
   private settle(tabs: HTMLElement[], tab: HTMLElement, reorder: (() => void) | null): void {
     const before = tabs.map((each) => each.getBoundingClientRect().left);
     this.strip.classList.add("is-settling");
+    // No longer dragged, so the reveal below takes it.
     tab.classList.replace("is-dragged", "is-landing");
     for (const each of tabs) each.style.transform = "";
     reorder?.();

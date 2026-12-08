@@ -385,10 +385,11 @@ body.platform-darwin .window-title {
   align-items: center;
   gap: 6px;
   /* The tabs' row, with room around it for the selected tab's shadow and
-     focus ring; above and below, the margin gives that room back to the bar. */
+     focus ring, which the margin gives back to the bar: the tabs stand
+     where the native ones do, and are cut that room past them. */
   height: 40px;
   padding: 6px;
-  margin: -6px 0;
+  margin: -6px;
   flex: 1 1 auto;
   min-width: 0;
   /* Tabs that don't fit at their narrowest scroll sideways, and none

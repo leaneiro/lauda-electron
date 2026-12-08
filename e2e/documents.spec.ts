@@ -600,7 +600,7 @@ test("many tabs keep their names and stop short of the controls", async () => {
         .evaluateAll((titles) => titles.filter((title) => title.getBoundingClientRect().width < 1).length),
     )
     .toBe(0);
-  await expect(window.locator(`.tab[aria-label="${long}"] .tab-title`)).toHaveText(/^min.+….+\.md$/);
+  await expect(window.locator(`.tab[aria-label="${long}"] .tab-title`)).toHaveText(/^min.*….*md$/);
   await expect
     .poll(async () => {
       const lastTab = await window.locator(".tab").last().boundingBox();

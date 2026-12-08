@@ -105,7 +105,8 @@ describe("a tab's name in the room it has", () => {
   });
 
   it("never cuts a character in two", () => {
-    expect(truncateMiddle("👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻.md", fitsIn(4))).toBe("👩‍💻👩‍💻…d");
+    const coder = "\u{1F469}\u{200D}\u{1F4BB}";
+    expect(truncateMiddle(`${coder.repeat(5)}.md`, fitsIn(4))).toBe(`${coder.repeat(2)}…d`);
   });
 
   it("shows the ellipsis alone when nothing more fits", () => {

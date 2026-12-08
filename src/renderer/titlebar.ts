@@ -72,11 +72,13 @@ export class TitleBar {
     this.strip.setAttribute("aria-label", t("Open Documents"));
     this.strip.addEventListener("keydown", (event) => this.tabKey(event));
     // Over the strip the wheel and the trackpad scroll it sideways, and
-    // nothing else, whichever way they turn (TABS-02.1).
+    // nothing else, whichever way they turn (TABS-02.1). A dragged tab stays
+    // under the pointer.
     this.strip.addEventListener(
       "wheel",
       (event) => {
         event.preventDefault();
+        if (this.isDragging) return;
         this.strip.scrollLeft += wheelShift(event.deltaX, event.deltaY);
       },
       { passive: false },
@@ -155,6 +157,10 @@ export class TitleBar {
     if ((selected?.id ?? null) !== this.followedId) this.revealSelected();
   }
 
+  private get isDragging(): boolean {
+    return this.strip.querySelector(".tab.is-dragged") !== null;
+  }
+
   /// Scrolls the strip as little as it takes to bring the selected tab
   /// wholly into view, its focus ring included (TABS-01.2, TABS-02.3).
   /// During a drag the strip holds still, so the dragged tab stays under the
@@ -164,7 +170,7 @@ export class TitleBar {
   private revealSelected(): void {
     const selected = this.workspace.selected;
     const tab = selected && this.tabs.get(selected.id);
-    if (!tab || this.strip.hidden || this.strip.querySelector(".tab.is-dragged")) return;
+    if (!tab || this.strip.hidden || this.isDragging) return;
     this.followedId = selected.id;
     // The strip's padding is the room the ring and the shadow take.
     const ring = Number.parseFloat(getComputedStyle(this.strip).paddingLeft);

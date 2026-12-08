@@ -1,0 +1,58 @@
+lines: 45
+words: 87
+characters: 566
+reading time: less than a minute
+
+== outline (level, 0-based source line, title)
+# 0 Raw HTML
+# 43 A heading after it
+
+== preview anchors (0-based source lines)
+0 2 12 18 26 31 33 35 37 39 41 43
+
+== editor highlighting (1-based line: columns and classes)
+1: 0-10 md-bold md-indigo
+6: 20-32 md-bold
+8: 0-2 md-indigo
+9: 0-2 md-indigo
+44: 0-20 md-bold md-indigo
+
+== preview
+<h1>Raw HTML</h1>
+<div class="raw"><details>
+<summary>Click to open</summary>
+<p>Inside the details, <strong>Markdown</strong> again.</p>
+<ul>
+<li>a list</li>
+<li>inside</li>
+</ul>
+</details>
+</div>
+<div class="raw"><div align="center">
+<img src="logo.png" width="120" alt="Logo">
+</div>
+</div>
+<div class="raw"><table>
+  <tr>
+    <td>cell</td>
+<pre class="keep"><code>&lt;td&gt;after a blank line&lt;/td&gt;
+</code></pre>
+  </tr>
+</table>
+</div>
+<div class="raw"><!-- a comment
+that spans
+
+blank lines -->
+</div>
+<div class="raw"><p>An open paragraph that never closes
+</div>
+<p>and a paragraph after it.</p>
+<div class="raw"><script>alert("a document's script")</script>
+</div>
+<div class="raw"><img src=x onerror="alert(1)">
+</div>
+<p><span>inline <b>html</b></span> in a paragraph.</p>
+<div class="raw"><div>unclosed div
+</div>
+<h1>A heading after it</h1>

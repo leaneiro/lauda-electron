@@ -1,0 +1,5 @@
+# The inputs and their goldens are kept byte for byte: their line endings
+# and encodings are what the corpus is about.
+markdown/** -text
+encodings/** -text
+data-folder/** -text

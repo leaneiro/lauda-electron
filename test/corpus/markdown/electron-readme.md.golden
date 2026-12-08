@@ -1,0 +1,146 @@
+lines: 101
+words: 588
+characters: 4530
+reading time: 3 min
+
+== outline (level, 0-based source line, title)
+## 20 Installation
+## 34 Platform support
+## 44 Electron Fiddle
+## 51 Resources for learning Electron
+## 57 Programmatic usage
+### 74 Mirrors
+## 80 Documentation translations
+## 86 Contributing
+## 90 Community
+## 95 License
+
+== preview anchors (0-based source lines)
+0 2 4 7 12 15 20 22 26 30 34 36 38 38 39 40 42 44 46 51
+53 53 54 55 57 59 63 74 76 76 78 80 82 86 88 90 92 95 97 99
+
+== editor highlighting (1-based line: columns and classes)
+1: 1-16 md-link, 18-65 md-tertiary
+3: 1-30 md-link, 32-106 md-tertiary
+6: 43-50 md-link, 52-88 md-tertiary
+9: 48-55 md-link, 57-76 md-tertiary
+10: 1-9 md-link, 11-35 md-tertiary
+11: 1-19 md-link, 21-57 md-tertiary, 75-79 md-link, 81-108 md-tertiary
+13: 8-19 md-link, 21-51 md-tertiary
+17: 1-16 md-link, 18-83 md-tertiary
+19: 13-31 md-link, 33-58 md-tertiary
+21: 0-15 md-bold md-indigo
+23: 44-49 md-purple, 51-74 md-tertiary
+27: 0-5 md-purple
+28: 0-31 md-purple
+29: 0-3 md-purple
+32: 1-13 md-link, 15-44 md-tertiary
+33: 1-20 md-link, 22-58 md-tertiary
+35: 0-19 md-bold md-indigo
+39: 0-2 md-indigo
+40: 0-2 md-indigo, 49-54 md-purple, 56-63 md-purple, 69-76 md-purple
+41: 0-2 md-indigo, 27-32 md-purple, 34-41 md-purple, 47-54 md-purple
+43: 31-70 md-link, 72-118 md-tertiary
+45: 0-18 md-bold md-indigo
+47: 5-22 md-purple, 24-58 md-tertiary
+52: 0-34 md-bold md-indigo
+54: 0-2 md-indigo, 3-22 md-link, 24-51 md-tertiary
+55: 0-2 md-indigo, 3-18 md-link, 20-54 md-tertiary
+56: 0-2 md-indigo, 3-40 md-link, 42-87 md-tertiary
+58: 0-21 md-bold md-indigo
+60: 67-77 md-purple
+61: 5-17 md-bold
+64: 0-13 md-purple
+65: 0-36 md-purple
+66: 0-42 md-purple
+68: 0-58 md-purple
+69: 0-21 md-purple
+71: 0-17 md-purple
+72: 0-34 md-purple
+73: 0-3 md-purple
+75: 0-11 md-bold md-indigo
+77: 0-2 md-indigo, 3-8 md-link, 10-49 md-tertiary
+79: 9-43 md-link, 45-112 md-tertiary
+81: 0-29 md-bold md-indigo
+83: 55-62 md-link, 64-100 md-tertiary
+87: 0-15 md-bold md-indigo
+89: 105-120 md-link, 122-137 md-tertiary
+91: 0-12 md-bold md-indigo
+94: 30-44 md-link, 46-82 md-tertiary
+96: 0-10 md-bold md-indigo
+98: 1-4 md-link, 6-60 md-tertiary
+100: 48-82 md-link, 84-121 md-tertiary
+
+== preview
+<p><a href="https://electronjs.org"><img src="https://electronjs.org/images/electron-logo.svg" alt="Electron Logo"></a></p>
+<p><a href="https://github.com/electron/electron/actions/workflows/build.yml"><img src="https://github.com/electron/electron/actions/workflows/build.yml/badge.svg" alt="GitHub Actions Build Status"></a></p>
+<p>:memo: Available Translations: 🇨🇳 🇧🇷 🇪🇸 🇯🇵 🇷🇺 🇫🇷 🇺🇸 🇩🇪.<br>
+View these docs in other languages on our <a href="https://crowdin.com/project/electron">Crowdin</a> project.</p>
+<p>The Electron framework lets you write cross-platform desktop applications<br>
+using JavaScript, HTML and CSS. It is based on <a href="https://nodejs.org/">Node.js</a> and<br>
+<a href="https://www.chromium.org">Chromium</a> and is used by the<br>
+<a href="https://github.com/Microsoft/vscode/">Visual Studio Code</a> and many other <a href="https://electronjs.org/apps">apps</a>.</p>
+<p>Follow <a href="https://twitter.com/electronjs">@electronjs</a> on Twitter for important<br>
+announcements.</p>
+<p>This project adheres to the Contributor Covenant<br>
+<a href="https://github.com/electron/electron/tree/main/CODE_OF_CONDUCT.md">code of conduct</a>.<br>
+By participating, you are expected to uphold this code. Please report unacceptable<br>
+behavior to <a href="mailto:coc@electronjs.org">coc@electronjs.org</a>.</p>
+<h2>Installation</h2>
+<p>To install prebuilt Electron binaries, use <a href="https://docs.npmjs.com/"><code>npm</code></a>.<br>
+The preferred method is to install Electron as a development dependency in your<br>
+app:</p>
+<pre class="keep"><code class="language-sh">npm install electron --save-dev
+</code></pre>
+<p>For more installation options and troubleshooting tips, see<br>
+<a href="docs/tutorial/installation.md">installation</a>. For info on how to manage Electron versions in your apps, see<br>
+<a href="docs/tutorial/electron-versioning.md">Electron versioning</a>.</p>
+<h2>Platform support</h2>
+<p>Each Electron release provides binaries for macOS, Windows, and Linux.</p>
+<ul>
+<li>macOS (Ventura and up): Electron provides 64-bit Intel and Apple Silicon / ARM binaries for macOS.</li>
+<li>Windows (Windows 10 and up): Electron provides <code>x64</code> (<code>amd64</code>) and <code>arm64</code> binaries for Windows.</li>
+<li>Linux: Electron provides <code>x64</code> (<code>amd64</code>) and <code>arm64</code> binaries for Linux. Electron supports major Linux distributions (e.g., Ubuntu, Fedora, Debian) in versions that are still supported by both Chromium and the distro maker (without requiring a paid subscription). The prebuilt binaries are built on Ubuntu.</li>
+</ul>
+<p>In general, Electron tries to <a href="https://support.google.com/chrome/answer/95346">align with Chromium on platform support</a>.</p>
+<h2>Electron Fiddle</h2>
+<p>Use <a href="https://github.com/electron/fiddle"><code>Electron Fiddle</code></a><br>
+to build, run, and package small Electron experiments, to see code examples for all of Electron’s APIs, and<br>
+to try out different versions of Electron. It’s designed to make the start of your journey with<br>
+Electron easier.</p>
+<h2>Resources for learning Electron</h2>
+<ul>
+<li><a href="https://electronjs.org/docs">electronjs.org/docs</a> - All of Electron’s documentation</li>
+<li><a href="https://github.com/electron/fiddle">electron/fiddle</a> - A tool to build, run, and package small Electron experiments</li>
+<li><a href="https://electronjs.org/community#boilerplates">electronjs.org/community#boilerplates</a> - Sample starter apps created by the community</li>
+</ul>
+<h2>Programmatic usage</h2>
+<p>Most people use Electron from the command line, but if you require <code>electron</code> inside<br>
+your <strong>Node app</strong> (not your Electron app) it will return the file path to the<br>
+binary. Use this to spawn Electron from Node scripts:</p>
+<pre><code class="language-javascript"><span class="hl-kw">const</span> electron = require(<span class="hl-str">'electron'</span>)
+<span class="hl-kw">const</span> proc = require(<span class="hl-str">'node:child_process'</span>)
+
+<span class="hl-com">// will print something similar to /Users/maf/.../Electron</span>
+console.log(electron)
+
+<span class="hl-com">// spawn Electron</span>
+<span class="hl-kw">const</span> child = proc.spawn(electron)
+</code></pre>
+<h3>Mirrors</h3>
+<ul>
+<li><a href="https://npmmirror.com/mirrors/electron/">China</a></li>
+</ul>
+<p>See the <a href="https://www.electronjs.org/docs/latest/tutorial/installation#mirror">Advanced Installation Instructions</a> to learn how to use a custom mirror.</p>
+<h2>Documentation translations</h2>
+<p>We crowdsource translations for our documentation via <a href="https://crowdin.com/project/electron">Crowdin</a>.<br>
+We currently accept translations for Chinese (Simplified), French, German, Japanese, Portuguese,<br>
+Russian, and Spanish.</p>
+<h2>Contributing</h2>
+<p>If you are interested in reporting/fixing issues and contributing directly to the code base, please see <a href="CONTRIBUTING.md">CONTRIBUTING.md</a> for more information on what we’re looking for and how to get started.</p>
+<h2>Community</h2>
+<p>Info on reporting bugs, getting help, finding third-party tools and sample apps,<br>
+and more can be found on the <a href="https://www.electronjs.org/community">Community page</a>.</p>
+<h2>License</h2>
+<p><a href="https://github.com/electron/electron/blob/main/LICENSE">MIT</a></p>
+<p>When using Electron logos, make sure to follow <a href="https://trademark-policy.openjsf.org/">OpenJS Foundation Trademark Policy</a>.</p>

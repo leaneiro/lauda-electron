@@ -157,6 +157,14 @@ Unit tests (Vitest) cover the rules in `src/shared`, the window's logic
 (documents, the search, the counts) with fakes of what it talks to, and
 the parts of the main process that touch the disk, against temporary
 folders they remove.
+`test/corpus.test.ts` runs real documents, and the edge cases real ones
+have, through everything that reads them: the decoding, the renderer, the
+outline, the counts, the editor's highlighting and the data folder's
+files. It compares each output with the golden file beside its input in
+`test/corpus/`, and `npx vitest run test/corpus.test.ts -u` writes them
+anew, to be read before they are committed. A bug that came from a real
+file adds the file there first. `test/corpus/FONTES.md` says where each
+input comes from.
 The end-to-end tests (Playwright) run the app with a data folder of its
 own, so nothing of the reader's is touched, and a folder that stands for
 the Trash (`LAUDA_TRASH`), so the real one never is. A test never writes

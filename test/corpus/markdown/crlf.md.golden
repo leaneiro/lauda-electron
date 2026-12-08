@@ -1,0 +1,38 @@
+lines: 17
+words: 24
+characters: 149
+reading time: less than a minute
+
+== outline (level, 0-based source line, title)
+# 0 CRLF document
+
+== preview anchors (0-based source lines)
+0 2 5 5 6 8 12 12 14 16
+
+== editor highlighting (1-based line: columns and classes)
+1: 0-15 md-bold md-indigo
+6: 0-2 md-indigo
+7: 0-2 md-indigo
+9: 0-5 md-purple
+10: 0-12 md-purple
+11: 0-3 md-purple
+
+== preview
+<h1>CRLF document</h1>
+<p>A paragraph<br>
+on two lines.</p>
+<ul>
+<li>item one</li>
+<li>item two</li>
+</ul>
+<pre class="keep"><code class="language-js"><span class="hl-kw">const</span> a = <span class="hl-num">1</span>;
+</code></pre>
+<table>
+<thead>
+<tr><th>a</th><th>b</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>2</td></tr>
+</tbody>
+</table>
+<p>Last line without a newline</p>

@@ -1,0 +1,32 @@
+== read as
+# Notas da reunião
+
+Próximos passos: revisão às 14h, café depois.
+
+- Conferir o orçamento
+- Mandar a ata
+
+
+lines: 7
+words: 16
+characters: 105
+reading time: less than a minute
+
+== outline (level, 0-based source line, title)
+# 0 Notas da reunião
+
+== preview anchors (0-based source lines)
+0 2 4 4 5
+
+== editor highlighting (1-based line: columns and classes)
+1: 0-18 md-bold md-indigo
+5: 0-2 md-indigo
+6: 0-2 md-indigo
+
+== preview
+<h1>Notas da reunião</h1>
+<p>Próximos passos: revisão às 14h, café depois.</p>
+<ul>
+<li>Conferir o orçamento</li>
+<li>Mandar a ata</li>
+</ul>

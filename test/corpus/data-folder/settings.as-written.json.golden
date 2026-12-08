@@ -1,0 +1,13 @@
+{
+  "appearanceMode": "dark",
+  "editorFontName": "Courier New",
+  "editorFontSize": 17,
+  "previewFontName": "system-serif",
+  "previewFontSize": 19,
+  "previewLineHeight": 1.8,
+  "strictLineBreaks": true,
+  "lastViewMode": "previewOnly",
+  "previewWidthLevel": 2,
+  "hasShownWelcomeGuide": true,
+  "splitFraction": 0.36
+}

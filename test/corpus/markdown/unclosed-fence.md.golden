@@ -1,0 +1,26 @@
+lines: 9
+words: 19
+characters: 112
+reading time: less than a minute
+
+== outline (level, 0-based source line, title)
+# 0 Before
+
+== preview anchors (0-based source lines)
+0 2
+
+== editor highlighting (1-based line: columns and classes)
+1: 0-8 md-bold md-indigo
+3: 0-8 md-purple
+4: 0-38 md-purple
+6: 0-33 md-purple
+8: 0-17 md-purple
+
+== preview
+<h1>Before</h1>
+<pre class="keep"><code class="language-swift"><span class="hl-kw">let</span> <span class="hl-kw">open</span> = <span class="hl-str">&quot;a fence that never closes&quot;</span>
+
+# This heading <span class="hl-kw">is</span> inside the code
+
+- so <span class="hl-kw">is</span> this list
+</code></pre>

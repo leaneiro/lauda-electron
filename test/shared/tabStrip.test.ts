@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type StripView, scrollRevealing, truncateMiddle, wheelShift } from "../../src/shared/tab-strip";
+import { revealSlides, type StripView, scrollRevealing, truncateMiddle, wheelShift } from "../../src/shared/tab-strip";
 
 const tab = (number: number) => ({ left: (number - 1) * 54, right: number * 54 });
 
@@ -62,6 +62,30 @@ describe("the tab strip", () => {
     expect(scrollRevealing(tab(5), twenty(30))).toBe(30);
     expect(scrollRevealing(tab(9), twenty(56))).toBe(56);
     expect(scrollRevealing(tab(9), twenty(432))).toBe(432);
+  });
+});
+
+// The strip slides to the selected tab as the native one does
+// (TabStripScroll.swift): when the selection or the tabs change, and only
+// then.
+describe("when the strip slides", () => {
+  const moving = { reduced: false, tabsAreIn: true };
+
+  it("slides to a tab that comes to be selected", () => {
+    expect(revealSlides("selection", moving)).toBe(true);
+  });
+
+  it("jumps as the strip's width changes, and to a tab dropped from a drag", () => {
+    expect(revealSlides("resize", moving)).toBe(false);
+    expect(revealSlides("drop", moving)).toBe(false);
+  });
+
+  it("jumps while the tabs first come in, as the window opens", () => {
+    expect(revealSlides("selection", { reduced: false, tabsAreIn: false })).toBe(false);
+  });
+
+  it("jumps with reduced motion", () => {
+    expect(revealSlides("selection", { reduced: true, tabsAreIn: true })).toBe(false);
   });
 });
 

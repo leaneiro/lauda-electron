@@ -30,6 +30,18 @@ export function wheelShift(deltaX: number, deltaY: number): number {
   return Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
 }
 
+/// What brings the strip to the selected tab.
+export type RevealCause = "selection" | "resize" | "drop";
+
+/// Whether the strip slides to the selected tab or jumps there, as the
+/// native strip does (TabStripScroll.swift): it slides when the selection or
+/// the tabs change, and jumps as the strip's width changes, while the tabs
+/// first come in as the window opens, and with reduced motion. A tab dropped
+/// from a drag jumps too: its landing already slides every tab into place.
+export function revealSlides(cause: RevealCause, motion: { reduced: boolean; tabsAreIn: boolean }): boolean {
+  return cause === "selection" && motion.tabsAreIn && !motion.reduced;
+}
+
 /// A tab's name shortened in the middle to fit, as the native tab's is
 /// (`truncationMode(.middle)`): as much of its start and its end as `fits`
 /// the tab, the ellipsis between, and never a character cut in two.

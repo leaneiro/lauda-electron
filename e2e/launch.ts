@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -105,7 +106,7 @@ export async function clickMenu(app: ElectronApplication, ...path: string[]): Pr
 export async function forceQuit(app: ElectronApplication): Promise<void> {
   const child = app.process();
   if (child.exitCode !== null || child.signalCode !== null) return;
-  const exited = new Promise((resolve) => child.once("exit", resolve));
+  const exited = once(child, "exit");
   await app.evaluate(({ app }) => app.exit(0)).catch(() => {});
   await exited;
 }

@@ -332,7 +332,9 @@ export class TitleBar {
     if (!target) return;
     event.preventDefault();
     this.workspace.select(target, "stays");
-    this.tabs.get(target.id)?.focus();
+    // The strip has brought the tab into view, and is still sliding it
+    // there: the focus scrolling to where it is drawn would undo that.
+    this.tabs.get(target.id)?.focus({ preventScroll: true });
   }
 
   /// Windows and Linux draw the window's buttons over the right end of the

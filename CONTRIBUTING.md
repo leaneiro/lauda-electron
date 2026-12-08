@@ -180,7 +180,8 @@ the windows are wholly see-through, out of the Dock, let the pointer
 through and never take the keyboard, so a run can go on while the reader
 works. On macOS they also go off the screens, and the test of where a
 window opens is left out there (macOS places it itself). That is measured
-on macOS; on Linux a window can't be made see-through and shows.
+on macOS; on Linux a window can't be made see-through and shows (made
+so, it stopped drawing, and the page had a frame a second).
 `LAUDA_ONSCREEN=1 npm run e2e` shows them anywhere, to watch a run.
 
 What Playwright and Electron don't do, and what the tests do instead:

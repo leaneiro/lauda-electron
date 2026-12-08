@@ -34,8 +34,9 @@ test("the welcome guide opens on the first launch", async () => {
   await expect(preview.locator("h1")).toContainText("Boas-vindas ao Lauda");
   await expect(preview.locator("h1 .wordmark")).toHaveText("Lauda");
   await expect(window.locator(".save-status")).toHaveAttribute("data-status", "notSavedYet");
-  // On a Mac it reads with the Mac's keys, as the menus around it do.
-  await expect(window.locator(".cm-content")).toContainText("⌘B");
+  // It reads with the keys of the menus around it: the Mac's on a Mac,
+  // Ctrl on Windows and Linux.
+  await expect(window.locator(".cm-content")).toContainText(process.platform === "darwin" ? "⌘B" : "Ctrl+B");
   // It counts as shown once the page has it, and the next launch knows.
   const settingsFile = join(folder, "settings.json");
   await expect

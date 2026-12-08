@@ -1,0 +1,82 @@
+lines: 53
+words: 83
+characters: 666
+reading time: less than a minute
+
+== outline (level, 0-based source line, title)
+# 0 Code
+
+== preview anchors (0-based source lines)
+0 2 8 12 18 22 26 30 34 40 45 51
+
+== editor highlighting (1-based line: columns and classes)
+1: 0-6 md-bold md-indigo
+3: 0-8 md-purple
+4: 0-12 md-purple
+5: 0-30 md-purple
+6: 0-47 md-purple
+7: 0-3 md-purple
+9: 0-13 md-purple
+10: 0-38 md-purple
+11: 0-3 md-purple
+13: 0-9 md-purple
+14: 0-8 md-purple
+15: 0-33 md-purple
+16: 0-22 md-purple
+17: 0-3 md-purple
+19: 0-7 md-purple
+20: 0-51 md-purple
+21: 0-3 md-purple
+23: 0-7 md-purple
+24: 0-35 md-purple
+25: 0-3 md-purple
+27: 0-19 md-purple
+28: 0-27 md-purple
+29: 0-3 md-purple
+31: 0-34 md-purple
+32: 0-21 md-purple
+33: 0-3 md-purple
+35: 0-3 md-purple
+36: 0-3 md-purple
+38: 0-3 md-purple
+39: 0-3 md-purple
+46: 0-6 md-purple
+47: 0-5 md-purple
+49: 0-3 md-purple
+50: 0-4 md-purple
+52: 7-25 md-purple, 31-40 md-purple, 48-55 md-purple
+
+== preview
+<h1>Code</h1>
+<pre class="keep"><code class="language-swift"><span class="hl-com">// a comment</span>
+<span class="hl-kw">let</span> name = <span class="hl-str">&quot;Lauda&quot;</span> <span class="hl-com">/* block */</span>
+<span class="hl-kw">func</span> greet() -&gt; String { <span class="hl-kw">return</span> <span class="hl-str">&quot;Hi, \(name)&quot;</span> }
+</code></pre>
+<pre class="keep"><code class="language-javascript"><span class="hl-kw">const</span> x = <span class="hl-str">`template ${1 + 2}`</span>; <span class="hl-com">// done</span>
+</code></pre>
+<pre class="keep"><code class="language-python"><span class="hl-kw">def</span> f():
+    <span class="hl-str">&quot;&quot;&quot;Docstring with 'quotes'&quot;&quot;&quot;</span>
+    <span class="hl-kw">return</span> 0x1F  <span class="hl-com"># hex</span>
+</code></pre>
+<pre class="keep"><code class="language-json">{<span class="hl-str">&quot;key&quot;</span>: [<span class="hl-num">1</span>, <span class="hl-num">2.5</span>, <span class="hl-kw">true</span>, <span class="hl-kw">null</span>], <span class="hl-str">&quot;nested&quot;</span>: {<span class="hl-str">&quot;a&quot;</span>: <span class="hl-str">&quot;b&quot;</span>}}
+</code></pre>
+<pre class="keep"><code class="language-bash"><span class="hl-kw">echo</span> <span class="hl-str">&quot;$HOME&quot;</span> &amp;&amp; ls -la | grep <span class="hl-str">'.md'</span>
+</code></pre>
+<pre class="keep"><code class="language-unknown-language">plain &lt;b&gt;escaped&lt;/b&gt; &amp; kept
+</code></pre>
+<pre class="keep"><code class="language-swift title=&quot;file.swift&quot; {1,3}"><span class="hl-kw">let</span> attributes = <span class="hl-kw">true</span>
+</code></pre>
+<pre class="keep"><code>```
+a fence inside a tilde block
+```
+</code></pre>
+<pre class="keep"><code>indented code
+with &lt;tags&gt;
+
+	tabbed code
+</code></pre>
+<pre class="keep"><code class="language-md">```js
+nested
+```
+</code></pre>
+<p>Inline <code>code with &lt;html&gt;</code> and <code>double `backtick` code</code>.</p>

@@ -1,0 +1,277 @@
+lines: 339
+words: 2622
+characters: 14913
+reading time: 13 min
+
+== outline (level, 0-based source line, title)
+
+== preview anchors (0-based source lines)
+0 2 4 6 8 10 12 14 16 21 23 25 34 36 38 40 53 66 68 70
+73 94 110 118 131 143 145 147 153 156 158 160 165 167 172 174 180 187 191 193
+196 199 204 207 210 215 217 220 222 227 238 240 242 260 262 264 271 279 282 284
+294 296 302 309 311 313 330 332 334
+
+== editor highlighting (1-based line: columns and classes)
+43: 30-45 md-italic
+54: 28-38 md-italic
+56: 9-14 md-italic
+122: 41-65 md-italic
+170: 9-20 md-italic
+274: 50-58 md-italic
+
+== preview
+<p>DOM CASMURRO</p>
+<p>POR</p>
+<p>MACHADO DE ASSIS</p>
+<p>DA ACADEMIA BRAZILEIRA</p>
+<p>H. GARNIER, LIVREIRO-EDITOR</p>
+<p>RUA MOREIRA CEZAR, 71</p>
+<p>RIO DE JANEIRO</p>
+<p>6, RUE DES SAINTS-PÈRES, 6</p>
+<p>PARIZ</p>
+<p>I</p>
+<p>Do titulo.</p>
+<p>Uma noite destas, vindo da cidade para o Engenho Novo, encontrei no<br>
+trem da Central um rapaz aqui do bairro, que eu conheço de vista e<br>
+de chapéo. Comprimentou-me, sentou-se ao pé de mim, falou da lua e<br>
+dos ministros, e acabou recitando-me versos. A viagem era curta, e os<br>
+versos póde ser que não fossem inteiramente maus. Succedeu, porém, que<br>
+como eu estava cançado, fechei os olhos tres ou quatro vezes; tanto<br>
+bastou para que elle interrompesse a leitura e mettesse os versos no<br>
+bolso.</p>
+<p>–Continue, disse eu accordando.</p>
+<p>–Já acabei, murmurou elle.</p>
+<p>–São muito bonitos.</p>
+<p>Vi-lhe fazer um gesto para tiral-os outra vez do bolso, mas não passou<br>
+do gesto; estava amuado. No dia seguinte entrou a dizer de mim nomes<br>
+feios, e acabou alcunhando-me <em>Dom Casmurro.</em> Os visinhos, que não<br>
+gostam dos meus habitos reclusos e calados, deram curso á alcunha, que<br>
+afinal pegou. Nem por isso me zanguei. Contei a anecdota aos amigos da<br>
+cidade, e elles, por graça, chamam-me assim, alguns em bilhetes: «Dom<br>
+Casmurro, domingo vou jantar com você.»–«Vou para Petropolis, Dom<br>
+Casmurro; a casa é a mesma da Rhenania; vê se deixas essa caverna do<br>
+Engenho Novo, e vae lá passar uns quinze dias commigo.»–«Meu caro Dom<br>
+Casmurro, não cuide que o dispenso do theatro amanhã; venha e dormirá<br>
+aqui na cidade; dou-lhe camarote, dou-lhe chá, dou-lhe cama; só não lhe<br>
+dou moça.»</p>
+<p>Não consultes diccionarios. <em>Casmurro</em> não está aqui no sentido que<br>
+elles lhe dão, mas no que lhe poz o vulgo de homem calado e mettido<br>
+comsigo. <em>Dom</em> veiu por ironia, para attribuir-me fumos de fidalgo.<br>
+Tudo por estar cochilando! Tambem não achei melhor titulo para a minha<br>
+narração; se não tiver outro d’aqui até ao fim do livro, vae este<br>
+mesmo. O meu poeta do trem ficará sabendo que não lhe guardo rancor.<br>
+E com pequeno esforço, sendo o titulo seu, poderá cuidar que a obra<br>
+é sua. Ha livros que apenas terão isso dos seus autores; alguns nem<br>
+tanto.</p>
+<p>II.</p>
+<p>Do livro.</p>
+<p>Agora que expliquei o titulo, passo a escrever o livro. Antes disso,<br>
+porém, digamos os motivos que me põem a penna na mão.</p>
+<p>Vivo só, com um creado. A casa em que moro é propria; fil-a<br>
+construir de proposito, levado de um desejo tão particular que me<br>
+vexa imprimil-o, mas vá lá. Um dia, ha bastantes annos, lembrou-me<br>
+reproduzir no Engenho Novo a casa em que me criei na antiga rua de<br>
+Matacavallos, dando-lhe o mesmo aspecto e economia daquella outra,<br>
+que desappareceu. Constructor e pintor entenderam bem as indicações<br>
+que lhes fiz: é o mesmo predio assobradado, tres janellas de frente,<br>
+varanda ao fundo, as mesmas alcovas e salas. Na principal destas, a<br>
+pintura do tecto e das paredes é mais ou menos egual, umas grinaldas de<br>
+flores miudas e grandes passaros que as tomam nos bicos, de espaço a<br>
+espaço. Nos quatro cantos do tecto as figuras das estações, e ao centro<br>
+das paredes os medalhões de Cesar, Augusto, Nero e Massinissa, com os<br>
+nomes por baixo… Não alcanço a razão de taes personagens. Quando<br>
+fomos para a casa de Matacavallos, já ella estava assim decorada; vinha<br>
+do decennio anterior. Naturalmente era gosto do tempo metter sabor<br>
+classico e figuras antigas em pinturas americanas. O mais é tambem<br>
+analogo e parecido. Tenho chacarinha, flôres, legume, uma casuarina, um<br>
+poço e lavadouro. Uso louça velha e mobilia velha. Emfim, agora, como<br>
+outr’ora, ha aqui o mesmo contraste da vida interior, que é pacata, com<br>
+a exterior, que é ruidosa.</p>
+<p>O meu fim evidente era atar as duas pontas da vida, e restaurar na<br>
+velhice a adolescencia. Pois, senhor, não consegui recompor o que foi<br>
+nem o que fui. Em tudo, se o rosto é egual, a physionomia é differente.<br>
+Se só me faltassem os outros, vá; um homem consola-se mais ou menos<br>
+das pessoas que perde; mas falto eu mesmo, e esta lacuna é tudo. O que<br>
+aqui está é, mal comparando, semelhante á pintura que se põe na barba e<br>
+nos cabellos, e que apenas conserva o habito externo, como se diz nas<br>
+autopsias; o interno não aguenta tinta. Uma certidão que me desse vinte<br>
+annos de edade poderia enganar os extranhos, como todos os documentos<br>
+falsos, mas não a mim. Os amigos que me restam são de data recente;<br>
+todos os antigos foram estudar a geologia dos campos santos. Quanto ás<br>
+amigas, algumas datam de quinze annos, outras de menos, e quasi todas<br>
+creem na mocidade. Duas ou tres fariam crer nella aos outros, mas a<br>
+lingua que falam obriga muita vez a consultar os diccionarios, e tal<br>
+frequencia é cançativa.</p>
+<p>Entretanto, vida differente não quer dizer vida peor; é outra cousa.<br>
+A certos respeitos, aquella vida antiga apparece-me despida de muitos<br>
+encantos que lhe achei; mas é tambem exacto que perdeu muito espinho<br>
+que a fez molesta, e, de memoria, conservo alguma recordação doce e<br>
+feiticeira. Em verdade, pouco appareco e menos falo. Distracções raras.<br>
+O mais do tempo é gasto em hortar, jardinar e ler; como bem e não durmo<br>
+mal.</p>
+<p>Ora, como tudo cança, esta monotonia acabou por exhaurir-me tambem.<br>
+Quiz variar, e lembrou-me escrever um livro. Jurisprudencia,<br>
+philosophia e politica acudiram-me, mas não me acudiram as forças<br>
+necessarias. Depois, pensei em fazer uma <em>Historia dos Suburbios</em>,<br>
+menos secca que as memorias do padre Luiz Gonçalves dos Santos,<br>
+relativas á cidade; era obra modesta, mas exigia documentos e datas,<br>
+como preliminares, tudo arido e longo. Foi então que os bustos pintados<br>
+nas paredes entraram a falar-me e a dizer-me que, uma vez que elles não<br>
+alcançavam reconstituir-me os tempos idos, pegasse da penna e contasse<br>
+alguns. Talvez a narração me désse a illusão, e as sombras viessem<br>
+perpassar ligeiras, como ao poeta, não o do trem, mas o do <em>Fausto: Ahi<br>
+vindes outra vez, inquietas sombras…?</em></p>
+<p>Fiquei tão alegre com esta ideia, que ainda agora me treme a penna na<br>
+mão. Sim, Nero, Augusto, Massinissa, e tu, grande Cesar, que me incitas<br>
+a fazer os meus commentarios, agradeço-vos o conselho, e vou deitar ao<br>
+papel as reminiscencias que me vierem vindo. Deste modo, viverei o que<br>
+vivi, e assentarei a mão para alguma obra de maior tomo. Eia, comecemos<br>
+a evocação por uma celebre tarde de Novembro, que nunca me esqueceu.<br>
+Tive outras muitas, melhores, e peores, mas aquella nunca se me apagou<br>
+do espirito. É o que vás entender, lendo.</p>
+<p>III</p>
+<p>A denuncia.</p>
+<p>Ia a entrar na sala de visitas, quando ouvi proferir o meu nome e<br>
+escondi-me atraz da porta. A casa era a da rua de Matacavallos, o mez<br>
+Novembro, o anno é que é um tanto remoto, mas eu não hei de trocar as<br>
+datas á minha vida só para agradar ás pessoas que não amam historias<br>
+velhas; o anno era de 1857.</p>
+<p>–D. Gloria, a senhora persiste na ideia de metter o nosso Bentinho no<br>
+seminario? É mais que tempo, e já agora póde haver uma difficuldade.</p>
+<p>–Que difficuldade?</p>
+<p>–Uma grande difficuldade.</p>
+<p>Minha mãe quiz saber o que era. José Dias, depois de alguns instantes<br>
+de concentrarão, veiu ver se havia alguem no corredor; não deu por mim,<br>
+voltou e, abafando a voz, disse que a difficuldade estava na casa ao<br>
+pé, a gente do Padua.</p>
+<p>–A gente do Padua?</p>
+<p>–Ha algum tempo estou para lhe dizer isto, mas não me atrevia. Não<br>
+me parece bonito que o nosso Bentinho ande mettido nos cantos com a<br>
+filha do <em>Tartaruga</em>, e esta é a difficuldade, porque se elles pegam de<br>
+namoro, a senhora terá muito que lutar para separal-os.</p>
+<p>–Não acho. Mettidos nos cantos?</p>
+<p>–É um modo de falar. Em segredinhos, sempre juntos. Bentinho quasi<br>
+que não sae de lá. A pequena é uma desmiolada; o pae faz que não vê;<br>
+tomara elle que as cousas corressem de maneira, que… Comprehendo o<br>
+seu gesto; a senhora não crê em taes calculos, parece-lhe que todos têm<br>
+a alma candida…</p>
+<p>–Mas, Sr. José Dias, tenho visto os pequenos brincando, e nunca vi<br>
+nada que faça desconfiar. Basta a edade; Bentinho mal tem quinze annos.<br>
+Capitú fez quatorze á semana passada; são dous creançolas. Não se<br>
+esqueça que foram criados juntos, desde aquella grande enchente, ha<br>
+dez annos, em que a familia Padua perdeu tanta cousa; d’ahi vieram as<br>
+nossas relações. Pois eu hei de crer…? Mano Cosme, você que acha?</p>
+<p>Tio Cosme respondeu com um «Ora!» que, traduzido em vulgar, queria<br>
+dizer: «São imaginações do José Dias; os pequenos divertem-se, eu<br>
+divirto-me; onde está o gamão?»</p>
+<p>–Sim, creio que o senhor está enganado.</p>
+<p>–Póde ser, minha senhora. Oxalá tenham razão; mas creia que não falei<br>
+senão depois de muito examinar…</p>
+<p>–Em todo caso, vae sendo tempo, interrompeu minha mãe; vou tratar de<br>
+mettel-o no seminario quanto antes.</p>
+<p>–Bem, uma vez que não perdeu a ideia de o fazer padre, tem-se ganho o<br>
+principal. Bentinho ha de satisfazer os desejos de sua mãe. E depois<br>
+a egreja brasileira tem altos destinos. Não esqueçamos que um bispo<br>
+presidiu a Constituinte, e que o padre Feijó governou o imperio…</p>
+<p>–Governou como a cara d’elle! atalhou tio Cosme, cedendo a antigos<br>
+rancores politicos.</p>
+<p>–Perdão, doutor, não estou defendendo ninguem, estou citando. O que eu<br>
+quero é dizer que o clero ainda tem grande papel no Brasil.</p>
+<p>–Você o que quer é um capote; ande, vá buscar o gamão. Quanto ao<br>
+pequeno, se tem de ser padre, realmente é melhor que não comece a dizer<br>
+missa atraz das portas. Mas, olhe cá, mana Gloria, ha mesmo necessidade<br>
+de fazel-o padre?</p>
+<p>–É promessa, ha de cumprir-se.</p>
+<p>–Sei que você fez promessa… mas, uma promessa assim… não sei…<br>
+Creio que, bem pensado… Você que acha, prima Justina?</p>
+<p>–Eu?</p>
+<p>–Verdade é que cada um sabe melhor de si, continuou tio Cosme; Deus é<br>
+que sabe do todos. Comtudo, uma promessa de tantos annos… Mas, que<br>
+é isso, mana Gloria? Está chorando? Ora esta! Pois isto é cousa de<br>
+lagrimas?</p>
+<p>Minha mãe assoou-se sem responder. Prima Justina creio que se levantou<br>
+e foi ter com ella. Seguiu-se um alto silencio, durante o qual estive<br>
+a pique de entrar na sala, mas outra força maior, outra emoção… Não<br>
+pude ouvir as palavras que tio Cosme entrou a dizer. Prima Justina<br>
+exhortava: «Prima Gloria! prima Gloria!» José Dias desculpava-se: «Se<br>
+soubesse, não teria falado, mas falei pela veneração, pela estima, pelo<br>
+affecto, para cumprir um dever amargo, um dever amarissimo…»</p>
+<p>IV</p>
+<p>Um dever amarissimo!</p>
+<p>José Dias amava os superlativos. Era um modo de dar feição monumental<br>
+ás ideias; não as havendo, servir a prolongar as phrases. Levantou-se<br>
+para ir buscar o gamão, que estava no interior da casa. Cosi-me muito á<br>
+parede, e vi-o passar com as suas calças brancas engommadas, presilhas,<br>
+rodaque e gravata de mola. Foi dos ultimos que usaram presilhas no Rio<br>
+de Janeiro, e talvez neste mundo. Trazia as calças curtas para que lhe<br>
+ficassem bem esticadas. A gravata de setim preto, com um aro de aço<br>
+por dentro, immobilisava-lhe o pescoço; era então moda. O rodaque de<br>
+chita, veste caseira o leve, parecia nelle uma casaca de cerimonia. Era<br>
+magro, chupado, com um principio de calva; teria os seus cincoenta e<br>
+cinco annos. Levantou-se com o passo vagaroso do costume, não aquelle<br>
+vagar arrastado dos preguiçosos, mas um vagar calculado e deduzido, um<br>
+syllogismo completo, a premissa antes da consequencia, a consequencia<br>
+antes da conclusão. Um dever amarissimo!</p>
+<p>V</p>
+<p>O aggregado.</p>
+<p>Nem sempre ia naquelle passo vagaroso e rigido. Tambem se descompunha<br>
+em accionados, era muita vez rapido e lepido nos movimentos, tão<br>
+natural nesta como naquella maneira. Outrosim, ria largo, se era<br>
+preciso, de um grande riso sem vontade, mas communicativo, a tal ponto<br>
+as bochechas, os dentes, os olhos, toda a cara, todo a pessoa, todo o<br>
+mundo pareciam rir nelle. Nos lances graves, gravissimo.</p>
+<p>Era nosso aggregado desde muitos annos; meu pae ainda estava na<br>
+antiga fazenda de Itaguahy, e eu acabava de nascer. Um dia appareceu<br>
+alli vendendo-se por medico homeopatha; levava um <em>Manual</em> e uma<br>
+botica. Havia então um andaço de febres; José Dias curou o feitor<br>
+e uma escrava, e não quiz receber nenhuma remuneração. Então meu<br>
+pae propoz-lhe ficar alli vivendo, com pequeno ordenado. José Dias<br>
+recusou, dizendo que era justo levar a saude á casa de sapé do pobre.</p>
+<p>–Quem lhe impede que vá a outras partes? Vá aonde quizer, mas fique<br>
+morando comnosco.</p>
+<p>–Voltarei daqui a tres mezes.</p>
+<p>Voltou dalli a duas semanas, acceitou casa e comida sem outro<br>
+estipendio, salvo o que quizessem dar por festas. Quando meu pae foi<br>
+eleito deputado e veiu para o Rio de Janeiro com a familia, elle veiu<br>
+tambem, e teve o seu quarto ao fundo da chacara. Um dia, reinando<br>
+outra vez febres em Itaguahy, disse-lhe meu pae que fosse ver a nossa<br>
+escravatura. José Dias deixou-se estar calado, suspirou e acabou<br>
+confessando que não era medico. Tomára este titulo para ajudar a<br>
+propaganda da nova escola, e não o fez sem estudar muito e muito; mas a<br>
+consciencia não lhe permittia acceitar mais doentes.</p>
+<p>–Mas, você curou das outras vezes.</p>
+<p>–Creio que sim; o mais acertado, porém, é dizer que foram os remedios<br>
+indicados nos livros. Elles, sim, elles, abaixo de Deus. Eu era um<br>
+charlatão… Não negue; os motivos do meu procedimento podiam ser e<br>
+eram dignos; a homeopathia é a verdade, e, para servir á verdade,<br>
+menti; mas é tempo de restabelecer tudo.</p>
+<p>Não foi despedido, como pedia então; meu pae já não podia dispensal-o.<br>
+Tinha o dom de se fazer acceito e necessario; dava-se por falta delle,<br>
+como de pessoa de familia. Quando meu pae morreu, a dôr que o pungiu<br>
+foi enorme, disseram-me, não me lembra. Minha mãe ficou-lhe muito<br>
+grata, e não consentiu que elle deixasse o quarto da chacara; ao setimo<br>
+dia, depois da missa, elle foi despedir-se della.</p>
+<p>–Fique, José Dias.</p>
+<p>–Obedeço, minha senhora.</p>
+<p>Teve um pequeno legado no testamento, uma apolice e quatro palavras de<br>
+louvor. Copiou as palavras, encaixilhou-as e pendurou-as no quarto,<br>
+por cima da cama. «Esta é a melhor apolice», dizia elle muita vez. Com<br>
+o tempo, adquiriu certa autoridade na familia, certa audiencia, ao<br>
+menos; não abusava, e sabia opinar obedecendo. Ao cabo, era amigo, não<br>
+direi optimo, mas nem tudo é optimo neste mundo. E não lhe supponhas<br>
+alma subalterna; as cortezias que fizesse vinham antes do calculo<br>
+que da indole. A roupa durava-lhe muito; ao contrario das pessoas<br>
+que enxovalham depressa o vestido novo, elle trazia o velho escovado<br>
+e liso, cirzido, abotoado, de uma elegancia pobre e modesta. Era<br>
+lido, posto que de atropello, o bastante para divertir ao serão e á<br>
+sobremesa, ou explicar algum phenomeno, falar dos effeitos do calor e<br>
+do frio, dos polos e de Robespierre. Contava muita vez uma viagem que<br>
+fizera á Europa, e confessava que a não sermos nós, já teria voltado<br>
+para lá; tinha amigos em Lisboa, mas a nossa familia, dizia elle,<br>
+abaixo de Deus, era tudo.</p>
+<p>–Abaixo ou acima? perguntou-lhe tio Cosme um dia.</p>
+<p>–Abaixo, repetiu José Dias cheio de veneração.</p>
+<p>E minha mãe, que era religiosa, gostou de ver que elle punha Deus no<br>
+devido logar, e sorriu approvando. José Dias agradeceu de cabeça. Minha<br>
+mãe dava-lhe de quando em quando alguns cobres. Tio Cosme, que era<br>
+advogado, confiava-lhe a copia de papeis de autos.</p>

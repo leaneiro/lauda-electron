@@ -1,0 +1,13 @@
+{
+  "appearanceMode": "auto",
+  "editorFontName": "system-mono",
+  "editorFontSize": 14,
+  "previewFontName": "system-sans",
+  "previewFontSize": 16,
+  "previewLineHeight": 1.65,
+  "strictLineBreaks": false,
+  "lastViewMode": "split",
+  "previewWidthLevel": 0,
+  "hasShownWelcomeGuide": false,
+  "splitFraction": 0.5
+}

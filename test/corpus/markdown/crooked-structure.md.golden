@@ -1,0 +1,90 @@
+lines: 60
+words: 97
+characters: 669
+reading time: less than a minute
+
+== outline (level, 0-based source line, title)
+# 0 Title in Setext
+#### 3 Skipped two levels
+### 9 Indented heading
+## 11 Trailing hashes
+## 13 only an image
+## 15 only html
+## 17 Subtitle in Setext
+
+== preview anchors (0-based source lines)
+0 3 5 7 9 11 13 15 17 20 23 23 24 24 25 25 27 27 28 30
+30 32 33 34 36 39 41 43 47 49 53 55 57
+
+== editor highlighting (1-based line: columns and classes)
+4: 0-23 md-bold md-indigo
+12: 0-21 md-bold md-indigo
+14: 0-28 md-bold md-indigo
+16: 0-21 md-bold md-indigo
+22: 0-3 md-indigo
+24: 0-2 md-indigo
+25: 0-2 md-indigo
+26: 0-2 md-indigo
+28: 0-3 md-indigo
+29: 0-3 md-indigo
+35: 2-7 md-purple
+44: 0-7 md-secondary
+46: 0-10 md-secondary
+47: 0-1 md-secondary
+48: 0-19 md-secondary
+
+== preview
+<h1>Title in Setext</h1>
+<h4>Skipped two levels</h4>
+<h1></h1>
+<p>#hashtag is not a heading</p>
+<h3>Indented heading</h3>
+<h2>Trailing hashes</h2>
+<h2><img src="pic.png" alt="only an image"></h2>
+<h2><em>only html</em></h2>
+<h2>Subtitle in Setext</h2>
+<p>1000000000. a very large number<br>
+2. next</p>
+<ul>
+<li>dash</li>
+</ul>
+<ul>
+<li>star</li>
+</ul>
+<ul>
+<li>plus</li>
+</ul>
+<ol>
+<li>parenthesis</li>
+<li>list</li>
+</ol>
+<table>
+<thead>
+<tr><th>a</th><th style="text-align:center">b</th><th style="text-align:right">c</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td style="text-align:center">2</td><td style="text-align:right"></td></tr>
+<tr><td>1</td><td style="text-align:center">2</td><td style="text-align:right">3</td></tr>
+<tr><td>`a</td><td style="text-align:center">b`</td><td style="text-align:right">a | b</td></tr>
+</tbody>
+</table>
+<p>Term<br>
+: not a definition list in GFM</p>
+<hr>
+<hr>
+<blockquote>
+<p>quote<br>
+continued lazily</p>
+<blockquote>
+<p>nested</p>
+</blockquote>
+<ul>
+<li>list in a quote</li>
+</ul>
+</blockquote>
+<p>Line with two trailing spaces<br>
+and a backslash<br>
+and a hard break.</p>
+<p>Footnote reference[^1].</p>
+<p>[^1]: The footnote.</p>
+<p><a href="https://example.com">Ref link</a> and [unknown][nope].</p>

@@ -1,0 +1,34 @@
+lines: 20
+words: 115
+characters: 871
+reading time: 1 min
+
+== outline (level, 0-based source line, title)
+# 0 Links and paths
+
+== preview anchors (0-based source lines)
+0 2 5 8 12 14 16
+
+== editor highlighting (1-based line: columns and classes)
+1: 0-17 md-bold md-indigo
+3: 1-9 md-link, 11-24 md-tertiary, 27-38 md-link, 40-56 md-tertiary, 59-65 md-link, 67-87 md-tertiary
+4: 1-8 md-link, 10-32 md-tertiary, 35-41 md-link, 43-59 md-tertiary, 62-67 md-link, 69-102 md-tertiary
+6: 2-19 md-link, 21-48 md-tertiary, 52-60 md-link, 62-84 md-tertiary
+7: 2-14 md-link, 16-43 md-tertiary, 47-51 md-link, 53-87 md-tertiary
+9: 1-11 md-link, 13-31 md-tertiary, 35-45 md-link, 47-65 md-tertiary, 69-77 md-link, 79-94 md-tertiary
+10: 1-5 md-link, 7-25 md-tertiary, 28-34 md-link, 36-62 md-tertiary, 65-68 md-link, 70-88 md-tertiary
+11: 1-4 md-link, 6-28 md-tertiary, 31-37 md-link, 39-54 md-tertiary, 57-65 md-link, 67-90 md-tertiary
+15: 1-6 md-link, 11-22 md-link, 24-26 md-tertiary, 29-36 md-link, 38-54 md-tertiary
+
+== preview
+<h1>Links and paths</h1>
+<p><a href="notes/next.md">relative</a> <a href="../other/file.md">up a folder</a> <a href="a folder/a file.md">spaces</a><br>
+<a href="a%20folder/a%20file.md">encoded</a> <a href="#links-and-paths">anchor</a> <a href="https://example.com/?a=1&amp;b=2#frag">query</a></p>
+<p><img src="../images/pic.png" alt="image up a folder" title="A title"> <img src="/Users/someone/pic.png" alt="absolute"><br>
+<img src="C:\Users\someone\pic.png" alt="windows path"> <img src="data:image/png;base64,iVBORw0KGgo=" alt="data"></p>
+<p>javascript JAVASCRIPT vbscript<br>
+file <a href="mailto:someone@example.com">mailto</a> tel<br>
+ftp custom obsidian</p>
+<p><a href="https://example.com/autolink">https://example.com/autolink</a> <a href="mailto:someone@example.com">someone@example.com</a> www.example.com https://example.com/bare.</p>
+<p>empty only spaces <a href="https://例え.jp/パス">unicode</a></p>
+<p><a href="../a folder/b.md">ref with spaces</a></p>

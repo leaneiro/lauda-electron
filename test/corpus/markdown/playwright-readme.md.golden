@@ -1,0 +1,443 @@
+lines: 319
+words: 1348
+characters: 11261
+reading time: 7 min
+
+== outline (level, 0-based source line, title)
+# 0 🎭 Playwright
+## 4 Documentation | API reference
+## 8 Get Started
+## 22 Playwright Test
+### 26 Install
+### 39 Write a test
+### 56 Run tests
+### 64 Key capabilities
+## 110 Playwright CLI
+### 114 Install
+### 126 Usage
+### 144 Session monitoring
+## 158 Playwright MCP
+### 162 Setup
+### 187 How it works
+## 211 Playwright Library
+### 215 Install
+### 221 Examples
+## 276 VS Code Extension
+## 294 Cross-Browser Support
+## 304 Other Languages
+## 308 Resources
+
+== preview anchors (0-based source lines)
+0 2 4 6 8 10 12 12 14 15 16 17 18 20 22 24 26 28 32 34
+39 41 56 58 62 64 66 68 70 77 79 87 89 98 102 104 106 108 110 112
+114 116 120 122 126 128 130 135 137 144 146 148 152 154 156 158 160 162 164 166
+177 179 181 183 187 189 191 195 197 205 207 209 211 213 215 217 221 223 225 235
+237 247 249 260 262 272 274 276 278 280 282 284 286 288 290 292 294 296 296 298
+299 300 302 304 306 308 310 310 311 312 313 314 315 316 317
+
+== editor highlighting (1-based line: columns and classes)
+1: 0-15 md-bold md-indigo
+3: 1-14 md-link, 16-59 md-tertiary, 140-158 md-link, 160-239 md-tertiary, 325-342 md-link, 344-415 md-tertiary, 513-529 md-link, 531-592 md-tertiary, 634-648 md-link, 650-705 md-tertiary
+5: 0-110 md-bold md-indigo
+9: 0-14 md-bold md-indigo
+15: 2-5 md-bold, 5-20 md-bold md-link, 20-22 md-bold, 22-38 md-bold md-tertiary, 38-41 md-bold, 65-93 md-purple
+16: 2-5 md-bold, 5-19 md-bold md-link, 19-21 md-bold, 21-36 md-bold md-tertiary, 36-39 md-bold, 81-114 md-purple
+17: 2-5 md-bold, 5-19 md-bold md-link, 19-21 md-bold, 21-36 md-bold md-tertiary, 36-39 md-bold, 80-108 md-purple
+18: 2-5 md-bold, 5-23 md-bold md-link, 23-25 md-bold, 25-44 md-bold md-tertiary, 44-47 md-bold, 79-97 md-purple
+19: 2-5 md-bold, 5-22 md-bold md-link, 22-24 md-bold, 24-42 md-bold md-tertiary, 42-45 md-bold, 91-115 md-link, 117-193 md-tertiary
+23: 0-18 md-bold md-indigo
+27: 0-11 md-bold md-indigo
+29: 0-7 md-purple
+30: 0-26 md-purple
+31: 0-3 md-purple
+35: 0-7 md-purple
+36: 0-25 md-purple
+37: 0-22 md-purple
+38: 0-3 md-purple
+40: 0-16 md-bold md-indigo
+42: 0-13 md-purple
+43: 0-48 md-purple
+45: 0-39 md-purple
+46: 0-45 md-purple
+47: 0-47 md-purple
+48: 0-3 md-purple
+50: 0-46 md-purple
+51: 0-45 md-purple
+52: 0-64 md-purple
+53: 0-82 md-purple
+54: 0-3 md-purple
+55: 0-3 md-purple
+57: 0-13 md-bold md-indigo
+59: 0-7 md-purple
+60: 0-19 md-purple
+61: 0-3 md-purple
+65: 0-20 md-bold md-indigo
+67: 0-39 md-bold
+69: 0-13 md-bold
+71: 0-13 md-purple
+72: 0-44 md-purple
+73: 0-24 md-purple
+74: 0-34 md-purple
+75: 0-30 md-purple
+76: 0-3 md-purple
+78: 0-19 md-bold
+80: 0-13 md-purple
+81: 0-25 md-purple
+82: 0-57 md-purple
+84: 0-23 md-purple
+85: 0-40 md-purple
+86: 0-3 md-purple
+88: 0-12 md-bold, 156-168 md-link, 170-210 md-tertiary
+90: 0-13 md-purple
+91: 0-23 md-purple
+92: 0-29 md-purple
+93: 0-8 md-purple
+94: 0-28 md-purple
+95: 0-4 md-purple
+96: 0-3 md-purple
+97: 0-3 md-purple
+99: 0-7 md-purple
+100: 0-35 md-purple
+101: 0-3 md-purple
+105: 0-16 md-bold
+107: 1-27 md-link, 29-62 md-tertiary
+111: 0-17 md-bold md-indigo
+113: 1-15 md-link, 17-60 md-tertiary
+115: 0-11 md-bold md-indigo
+117: 0-7 md-purple
+118: 0-37 md-purple
+119: 0-3 md-purple
+123: 0-7 md-purple
+124: 0-31 md-purple
+125: 0-3 md-purple
+127: 0-9 md-bold md-indigo
+131: 0-3 md-purple
+132: 0-85 md-purple
+133: 0-58 md-purple
+134: 0-3 md-purple
+138: 0-7 md-purple
+139: 0-65 md-purple
+140: 0-35 md-purple
+141: 0-26 md-purple
+142: 0-25 md-purple
+143: 0-3 md-purple
+145: 0-22 md-bold md-indigo
+147: 4-25 md-purple
+149: 0-7 md-purple
+150: 0-19 md-purple
+151: 0-3 md-purple
+155: 1-23 md-link, 25-70 md-tertiary, 75-81 md-link, 83-126 md-tertiary
+159: 0-17 md-bold md-indigo
+161: 5-26 md-link, 28-71 md-tertiary, 123-145 md-link, 147-178 md-tertiary
+163: 0-9 md-bold md-indigo
+167: 0-7 md-purple
+168: 0-1 md-purple
+169: 0-17 md-purple
+170: 0-19 md-purple
+171: 0-23 md-purple
+172: 0-40 md-purple
+173: 0-5 md-purple
+174: 0-3 md-purple
+175: 0-1 md-purple
+176: 0-3 md-purple
+178: 0-34 md-bold
+180: 1-144 md-link, 146-379 md-tertiary
+182: 0-20 md-bold
+184: 0-7 md-purple
+185: 0-52 md-purple
+186: 0-3 md-purple
+188: 0-16 md-bold md-indigo
+192: 0-3 md-purple
+193: 0-73 md-purple
+194: 0-3 md-purple
+198: 0-3 md-purple
+199: 0-27 md-purple
+200: 0-43 md-purple
+201: 0-11 md-purple
+202: 0-36 md-purple
+203: 0-25 md-purple
+204: 0-3 md-purple
+206: 26-30 md-purple, 35-40 md-purple
+208: 1-23 md-link, 25-64 md-tertiary, 69-75 md-link, 77-120 md-tertiary
+212: 0-21 md-bold md-indigo
+214: 4-16 md-purple
+216: 0-11 md-bold md-indigo
+218: 0-7 md-purple
+219: 0-16 md-purple
+220: 0-3 md-purple
+222: 0-12 md-bold md-indigo
+224: 0-22 md-bold
+226: 0-13 md-purple
+227: 0-38 md-purple
+229: 0-40 md-purple
+230: 0-37 md-purple
+231: 0-43 md-purple
+232: 0-50 md-purple
+233: 0-22 md-purple
+234: 0-3 md-purple
+236: 0-19 md-bold
+238: 0-13 md-purple
+239: 0-38 md-purple
+241: 0-40 md-purple
+242: 0-37 md-purple
+243: 0-43 md-purple
+244: 0-51 md-purple
+245: 0-22 md-purple
+246: 0-3 md-purple
+248: 0-28 md-bold
+250: 0-13 md-purple
+251: 0-47 md-purple
+253: 0-40 md-purple
+254: 0-63 md-purple
+255: 0-37 md-purple
+256: 0-43 md-purple
+257: 0-46 md-purple
+258: 0-22 md-purple
+259: 0-3 md-purple
+261: 0-31 md-bold
+263: 0-13 md-purple
+264: 0-38 md-purple
+266: 0-40 md-purple
+267: 0-37 md-purple
+268: 0-64 md-purple
+269: 0-43 md-purple
+270: 0-22 md-purple
+271: 0-3 md-purple
+273: 1-22 md-link, 24-59 md-tertiary, 64-77 md-link, 79-127 md-tertiary
+277: 0-20 md-bold md-indigo
+279: 5-33 md-link, 35-111 md-tertiary
+283: 0-23 md-bold
+285: 0-32 md-bold
+287: 0-18 md-bold
+289: 0-29 md-bold
+291: 1-22 md-link, 24-100 md-tertiary, 105-118 md-link, 120-170 md-tertiary
+295: 0-24 md-bold md-indigo
+303: 67-85 md-link, 87-139 md-tertiary
+305: 0-18 md-bold md-indigo
+307: 34-40 md-link, 42-82 md-tertiary, 86-90 md-link, 92-132 md-tertiary, 140-144 md-link, 146-184 md-tertiary
+309: 0-12 md-bold md-indigo
+311: 0-2 md-indigo, 3-16 md-link, 18-40 md-tertiary
+312: 0-2 md-indigo, 3-16 md-link, 18-66 md-tertiary
+313: 0-2 md-indigo, 3-13 md-link, 15-58 md-tertiary
+314: 0-2 md-indigo, 3-24 md-link, 26-69 md-tertiary
+315: 0-2 md-indigo, 3-20 md-link, 22-68 md-tertiary
+316: 0-2 md-indigo, 3-21 md-link, 23-38 md-tertiary
+317: 0-2 md-indigo, 3-12 md-link, 14-62 md-tertiary
+318: 0-2 md-indigo, 3-10 md-link, 12-45 md-tertiary
+
+== preview
+<h1>🎭 Playwright</h1>
+<p><a href="https://www.npmjs.com/package/playwright"><img src="https://img.shields.io/npm/v/playwright.svg" alt="npm version"></a> <!-- GEN:chromium-version-badge --><a href="https://www.chromium.org/Home"><img src="https://img.shields.io/badge/chromium-153.0.8010.12-blue.svg?logo=google-chrome" alt="Chromium version"></a><!-- GEN:stop --> <!-- GEN:firefox-version-badge --><a href="https://www.mozilla.org/en-US/firefox/new/"><img src="https://img.shields.io/badge/firefox-155.0-blue.svg?logo=firefoxbrowser" alt="Firefox version"></a><!-- GEN:stop --> <!-- GEN:webkit-version-badge --><a href="https://webkit.org/"><img src="https://img.shields.io/badge/webkit-26.6-blue.svg?logo=safari" alt="WebKit version"></a><!-- GEN:stop --> <a href="https://aka.ms/playwright/discord"><img src="https://img.shields.io/badge/join-discord-informational" alt="Join Discord"></a></p>
+<h2><a href="https://playwright.dev">Documentation</a> | <a href="https://playwright.dev/docs/api/class-playwright">API reference</a></h2>
+<p>Playwright is a framework for web automation and testing. It drives Chromium, Firefox, and WebKit with a single API — in your tests, in your scripts, and as a tool for AI agents.</p>
+<h2>Get Started</h2>
+<p>Choose the path that fits your workflow:</p>
+<table>
+<thead>
+<tr><th></th><th>Best for</th><th>Install</th></tr>
+</thead>
+<tbody>
+<tr><td><strong><a href="#playwright-test">Playwright Test</a></strong></td><td>End-to-end testing</td><td><code>npm init playwright@latest</code></td></tr>
+<tr><td><strong><a href="#playwright-cli">Playwright CLI</a></strong></td><td>Coding agents (Claude Code, Copilot)</td><td><code>npm i -g @playwright/cli@latest</code></td></tr>
+<tr><td><strong><a href="#playwright-mcp">Playwright MCP</a></strong></td><td>AI agents and LLM-driven automation</td><td><code>npx @playwright/mcp@latest</code></td></tr>
+<tr><td><strong><a href="#playwright-library">Playwright Library</a></strong></td><td>Browser automation scripts</td><td><code>npm i playwright</code></td></tr>
+<tr><td><strong><a href="#vs-code-extension">VS Code Extension</a></strong></td><td>Test authoring and debugging in VS Code</td><td><a href="https://marketplace.visualstudio.com/items?itemName=ms-playwright.playwright">Install from Marketplace</a></td></tr>
+</tbody>
+</table>
+<hr>
+<h2>Playwright Test</h2>
+<p>Playwright Test is a full-featured test runner built for end-to-end testing. It runs tests across Chromium, Firefox, and WebKit with full browser isolation, auto-waiting, and web-first assertions.</p>
+<h3>Install</h3>
+<pre class="keep"><code class="language-bash">npm init playwright@latest
+</code></pre>
+<p>Or add manually:</p>
+<pre class="keep"><code class="language-bash">npm i -D @playwright/test
+npx playwright install
+</code></pre>
+<h3>Write a test</h3>
+<pre><code class="language-TypeScript"><span class="hl-kw">import</span> { test, expect } <span class="hl-kw">from</span> <span class="hl-str">'@playwright/test'</span>;
+
+test(<span class="hl-str">'has title'</span>, <span class="hl-kw">async</span> ({ page }) =&gt; {
+  <span class="hl-kw">await</span> page.goto(<span class="hl-str">'https://playwright.dev/'</span>);
+  <span class="hl-kw">await</span> expect(page).toHaveTitle(/Playwright/);
+});
+
+test(<span class="hl-str">'get started link'</span>, <span class="hl-kw">async</span> ({ page }) =&gt; {
+  <span class="hl-kw">await</span> page.goto(<span class="hl-str">'https://playwright.dev/'</span>);
+  <span class="hl-kw">await</span> page.getByRole(<span class="hl-str">'link'</span>, { name: <span class="hl-str">'Get started'</span> }).click();
+  <span class="hl-kw">await</span> expect(page.getByRole(<span class="hl-str">'heading'</span>, { name: <span class="hl-str">'Installation'</span> })).toBeVisible();
+});
+</code></pre>
+<h3>Run tests</h3>
+<pre class="keep"><code class="language-bash">npx playwright test
+</code></pre>
+<p>Tests run in parallel across all configured browsers, in headless mode by default. Each test gets a fresh browser context — full isolation with near-zero overhead.</p>
+<h3>Key capabilities</h3>
+<p><strong>Auto-wait and web-first assertions.</strong> No artificial timeouts. Playwright waits for elements to be actionable, and assertions automatically retry until conditions are met.</p>
+<p><strong>Locators.</strong> Find elements with resilient locators that mirror how users see the page:</p>
+<pre class="keep"><code class="language-TypeScript">page.getByRole(<span class="hl-str">'button'</span>, { name: <span class="hl-str">'Submit'</span> })
+page.getByLabel(<span class="hl-str">'Email'</span>)
+page.getByPlaceholder(<span class="hl-str">'Search...'</span>)
+page.getByTestId(<span class="hl-str">'login-form'</span>)
+</code></pre>
+<p><strong>Test isolation.</strong> Each test runs in its own browser context — equivalent to a fresh browser profile. Save authentication state once and reuse it across tests:</p>
+<pre class="keep"><code class="language-TypeScript"><span class="hl-com">// Save state after login</span>
+<span class="hl-kw">await</span> page.context().storageState({ path: <span class="hl-str">'auth.json'</span> });
+
+<span class="hl-com">// Reuse in other tests</span>
+test.use({ storageState: <span class="hl-str">'auth.json'</span> });
+</code></pre>
+<p><strong>Tracing.</strong> Capture execution traces, screenshots, and videos on failure. Inspect every action, DOM snapshot, network request, and console message in the <a href="https://playwright.dev/docs/trace-viewer">Trace Viewer</a>:</p>
+<pre class="keep"><code class="language-TypeScript"><span class="hl-com">// playwright.config.ts</span>
+<span class="hl-kw">export</span> <span class="hl-kw">default</span> defineConfig({
+  use: {
+    trace: <span class="hl-str">'on-first-retry'</span>,
+  },
+});
+</code></pre>
+<pre class="keep"><code class="language-bash">npx playwright show-trace trace.zip
+</code></pre>
+<div class="raw"><!-- TODO: screenshot of trace viewer -->
+</div>
+<p><strong>Parallelism.</strong> Tests run in parallel by default across all configured browsers.</p>
+<p><a href="https://playwright.dev/docs/intro">Full testing documentation</a></p>
+<hr>
+<h2>Playwright CLI</h2>
+<p><a href="https://github.com/microsoft/playwright-cli">Playwright CLI</a> is a command-line interface for browser automation designed for coding agents. It’s more token-efficient than MCP — commands avoid loading large tool schemas and accessibility trees into the model context.</p>
+<h3>Install</h3>
+<pre class="keep"><code class="language-bash">npm install -g @playwright/cli@latest
+</code></pre>
+<p>Optionally install skills for richer agent integration:</p>
+<pre class="keep"><code class="language-bash">playwright-cli install --skills
+</code></pre>
+<h3>Usage</h3>
+<p>Point your coding agent at a task:</p>
+<pre class="keep"><code>Test the &quot;add todo&quot; flow on https://demo.playwright.dev/todomvc using playwright-cli.
+Take screenshots for all successful and failing scenarios.
+</code></pre>
+<p>Or run commands directly:</p>
+<pre class="keep"><code class="language-bash">playwright-cli open https://demo.playwright.dev/todomvc/ --headed
+playwright-cli type <span class="hl-str">&quot;Buy groceries&quot;</span>
+playwright-cli press Enter
+playwright-cli screenshot
+</code></pre>
+<h3>Session monitoring</h3>
+<p>Use <code>playwright-cli show</code> to open a visual dashboard with live screencast previews of all running browser sessions. Click any session to zoom in and take remote control.</p>
+<pre class="keep"><code class="language-bash">playwright-cli show
+</code></pre>
+<div class="raw"><!-- TODO: screenshot of playwright-cli show dashboard -->
+</div>
+<p><a href="https://playwright.dev/agent-cli/introduction">Full CLI documentation</a> | <a href="https://github.com/microsoft/playwright-cli">GitHub</a></p>
+<hr>
+<h2>Playwright MCP</h2>
+<p>The <a href="https://github.com/microsoft/playwright-mcp">Playwright MCP server</a> gives AI agents full browser control through the <a href="https://modelcontextprotocol.io">Model Context Protocol</a>. Agents interact with pages using structured accessibility snapshots — no vision models or screenshots required.</p>
+<h3>Setup</h3>
+<p>Add to your MCP client (VS Code, Cursor, Claude Desktop, Windsurf, etc.):</p>
+<pre><code class="language-json">{
+  <span class="hl-str">&quot;mcpServers&quot;</span>: {
+    <span class="hl-str">&quot;playwright&quot;</span>: {
+      <span class="hl-str">&quot;command&quot;</span>: <span class="hl-str">&quot;npx&quot;</span>,
+      <span class="hl-str">&quot;args&quot;</span>: [<span class="hl-str">&quot;@playwright/mcp@latest&quot;</span>]
+    }
+  }
+}
+</code></pre>
+<p><strong>One-click install for VS Code:</strong></p>
+<p><a href="https://insiders.vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522playwright%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522%2540playwright%252Fmcp%2540latest%2522%255D%257D"><img src="https://img.shields.io/badge/VS_Code-VS_Code?style=flat-square&label=Install%20MCP%20Server&color=0098FF" alt="Install in VS Code" /></a></p>
+<p><strong>For Claude Code:</strong></p>
+<pre class="keep"><code class="language-bash">claude mcp add playwright npx @playwright/mcp@latest
+</code></pre>
+<h3>How it works</h3>
+<p>Ask your AI assistant to interact with any web page:</p>
+<pre class="keep"><code>Navigate to https://demo.playwright.dev/todomvc and add a few todo items.
+</code></pre>
+<p>The agent sees the page as a structured accessibility tree:</p>
+<pre class="keep"><code>- heading &quot;todos&quot; [level=1]
+- textbox &quot;What needs to be done?&quot; [ref=e5]
+- listitem:
+  - checkbox &quot;Toggle Todo&quot; [ref=e10]
+  - text: &quot;Buy groceries&quot;
+</code></pre>
+<p>It uses element refs like <code>e5</code> and <code>e10</code> to click, type, and interact — deterministically and without visual ambiguity. Tools cover navigation, form filling, screenshots, network mocking, storage management, and more.</p>
+<p><a href="https://playwright.dev/mcp/introduction">Full MCP documentation</a> | <a href="https://github.com/microsoft/playwright-mcp">GitHub</a></p>
+<hr>
+<h2>Playwright Library</h2>
+<p>Use <code>playwright</code> as a library for browser automation scripts — web scraping, PDF generation, screenshot capture, and any workflow that needs programmatic browser control without a test runner.</p>
+<h3>Install</h3>
+<pre class="keep"><code class="language-bash">npm i playwright
+</code></pre>
+<h3>Examples</h3>
+<p><strong>Take a screenshot:</strong></p>
+<pre><code class="language-TypeScript"><span class="hl-kw">import</span> { chromium } <span class="hl-kw">from</span> <span class="hl-str">'playwright'</span>;
+
+<span class="hl-kw">const</span> browser = <span class="hl-kw">await</span> chromium.launch();
+<span class="hl-kw">const</span> page = <span class="hl-kw">await</span> browser.newPage();
+<span class="hl-kw">await</span> page.goto(<span class="hl-str">'https://playwright.dev/'</span>);
+<span class="hl-kw">await</span> page.screenshot({ path: <span class="hl-str">'screenshot.png'</span> });
+<span class="hl-kw">await</span> browser.close();
+</code></pre>
+<p><strong>Generate a PDF:</strong></p>
+<pre><code class="language-TypeScript"><span class="hl-kw">import</span> { chromium } <span class="hl-kw">from</span> <span class="hl-str">'playwright'</span>;
+
+<span class="hl-kw">const</span> browser = <span class="hl-kw">await</span> chromium.launch();
+<span class="hl-kw">const</span> page = <span class="hl-kw">await</span> browser.newPage();
+<span class="hl-kw">await</span> page.goto(<span class="hl-str">'https://playwright.dev/'</span>);
+<span class="hl-kw">await</span> page.pdf({ path: <span class="hl-str">'page.pdf'</span>, format: <span class="hl-str">'A4'</span> });
+<span class="hl-kw">await</span> browser.close();
+</code></pre>
+<p><strong>Emulate a mobile device:</strong></p>
+<pre><code class="language-TypeScript"><span class="hl-kw">import</span> { chromium, devices } <span class="hl-kw">from</span> <span class="hl-str">'playwright'</span>;
+
+<span class="hl-kw">const</span> browser = <span class="hl-kw">await</span> chromium.launch();
+<span class="hl-kw">const</span> context = <span class="hl-kw">await</span> browser.newContext(devices[<span class="hl-str">'iPhone 15'</span>]);
+<span class="hl-kw">const</span> page = <span class="hl-kw">await</span> context.newPage();
+<span class="hl-kw">await</span> page.goto(<span class="hl-str">'https://playwright.dev/'</span>);
+<span class="hl-kw">await</span> page.screenshot({ path: <span class="hl-str">'mobile.png'</span> });
+<span class="hl-kw">await</span> browser.close();
+</code></pre>
+<p><strong>Intercept network requests:</strong></p>
+<pre><code class="language-TypeScript"><span class="hl-kw">import</span> { chromium } <span class="hl-kw">from</span> <span class="hl-str">'playwright'</span>;
+
+<span class="hl-kw">const</span> browser = <span class="hl-kw">await</span> chromium.launch();
+<span class="hl-kw">const</span> page = <span class="hl-kw">await</span> browser.newPage();
+<span class="hl-kw">await</span> page.route(<span class="hl-str">'**/*.{png,jpg,jpeg}'</span>, route =&gt; route.abort());
+<span class="hl-kw">await</span> page.goto(<span class="hl-str">'https://playwright.dev/'</span>);
+<span class="hl-kw">await</span> browser.close();
+</code></pre>
+<p><a href="https://playwright.dev/docs/library">Library documentation</a> | <a href="https://playwright.dev/docs/api/class-playwright">API reference</a></p>
+<hr>
+<h2>VS Code Extension</h2>
+<p>The <a href="https://marketplace.visualstudio.com/items?itemName=ms-playwright.playwright">Playwright VS Code extension</a> brings test running, debugging, and code generation directly into your editor.</p>
+<div class="raw"><!-- TODO: hero screenshot of VS Code with Playwright sidebar -->
+</div>
+<p><strong>Run and debug tests</strong> from the editor with a single click. Set breakpoints, inspect variables, and step through test execution with a live browser view.</p>
+<p><strong>Generate tests with CodeGen.</strong> Click “Record new” to open a browser — navigate and interact with your app while Playwright writes the test code for you.</p>
+<p><strong>Pick locators.</strong> Hover over any element in the browser to see the best available locator, then click to copy it to your clipboard.</p>
+<p><strong>Trace Viewer integration.</strong> Enable “Show Trace Viewer” in the sidebar to get a full execution trace after each test run — DOM snapshots, network requests, console logs, and screenshots at every step.</p>
+<p><a href="https://marketplace.visualstudio.com/items?itemName=ms-playwright.playwright">Install the extension</a> | <a href="https://playwright.dev/docs/getting-started-vscode">VS Code guide</a></p>
+<hr>
+<h2>Cross-Browser Support</h2>
+<table>
+<thead>
+<tr><th style="text-align:left"></th><th style="text-align:center">Linux</th><th style="text-align:center">macOS</th><th style="text-align:center">Windows</th></tr>
+</thead>
+<tbody>
+<tr><td style="text-align:left">Chromium<sup>1</sup> <!-- GEN:chromium-version -->153.0.8010.12<!-- GEN:stop --></td><td style="text-align:center">:white_check_mark:</td><td style="text-align:center">:white_check_mark:</td><td style="text-align:center">:white_check_mark:</td></tr>
+<tr><td style="text-align:left">WebKit <!-- GEN:webkit-version -->26.6<!-- GEN:stop --></td><td style="text-align:center">:white_check_mark:</td><td style="text-align:center">:white_check_mark:</td><td style="text-align:center">:white_check_mark:</td></tr>
+<tr><td style="text-align:left">Firefox <!-- GEN:firefox-version -->155.0<!-- GEN:stop --></td><td style="text-align:center">:white_check_mark:</td><td style="text-align:center">:white_check_mark:</td><td style="text-align:center">:white_check_mark:</td></tr>
+</tbody>
+</table>
+<p>Headless and headed execution on all platforms. <sup>1</sup> Uses <a href="https://developer.chrome.com/blog/chrome-for-testing">Chrome for Testing</a> by default.</p>
+<h2>Other Languages</h2>
+<p>Playwright is also available for <a href="https://playwright.dev/python/docs/intro">Python</a>, <a href="https://playwright.dev/dotnet/docs/intro">.NET</a>, and <a href="https://playwright.dev/java/docs/intro">Java</a>.</p>
+<h2>Resources</h2>
+<ul>
+<li><a href="https://playwright.dev">Documentation</a></li>
+<li><a href="https://playwright.dev/docs/api/class-playwright">API reference</a></li>
+<li><a href="https://github.com/microsoft/playwright-mcp">MCP server</a></li>
+<li><a href="https://github.com/microsoft/playwright-cli">CLI for coding agents</a></li>
+<li><a href="https://github.com/microsoft/playwright-vscode">VS Code extension</a></li>
+<li><a href="CONTRIBUTING.md">Contribution guide</a></li>
+<li><a href="https://github.com/microsoft/playwright/releases">Changelog</a></li>
+<li><a href="https://aka.ms/playwright/discord">Discord</a></li>
+</ul>

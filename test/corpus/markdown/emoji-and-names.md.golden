@@ -1,0 +1,48 @@
+lines: 26
+words: 90
+characters: 592
+reading time: less than a minute
+
+== outline (level, 0-based source line, title)
+# 0 Notas da reunião 📝
+## 2 Próximos passos 👨‍👩‍👧‍👦
+### 10 Привет, мир
+#### 14 Links to files with odd names
+## 20 🚀
+## 22 `code` in a heading bold and Lauda
+
+== preview anchors (0-based source lines)
+0 2 4 6 6 7 8 10 12 14 16 20 22 24
+
+== editor highlighting (1-based line: columns and classes)
+1: 0-21 md-bold md-indigo
+3: 0-30 md-bold md-indigo
+7: 0-2 md-indigo
+8: 0-2 md-indigo
+9: 0-2 md-indigo
+11: 0-15 md-bold md-indigo
+15: 0-34 md-bold md-indigo
+17: 1-16 md-link, 18-51 md-tertiary
+18: 1-7 md-link, 9-34 md-tertiary
+19: 2-6 md-link, 8-43 md-tertiary
+21: 0-5 md-bold md-indigo
+23: 0-3 md-bold md-indigo, 3-9 md-bold md-purple, 9-71 md-bold md-indigo
+
+== preview
+<h1>Notas da reunião 📝</h1>
+<h2>Próximos passos 👨‍👩‍👧‍👦</h2>
+<p>Revisão às 14h, café depois. Decomposed accent: café (e + U+0301).</p>
+<ul>
+<li class="task"><input type="checkbox" disabled> Conferir o orçamento 👍🏽</li>
+<li class="task"><input type="checkbox" disabled checked> Mandar a ata 🇧🇷 🇵🇹</li>
+<li>Ünïcödé ﬁ ligature, ½, ２０２６, Ⅻ</li>
+</ul>
+<h3>Привет, мир</h3>
+<p>Ελληνικά, עברית (מימין לשמאל), العربية من اليمين, 日本語の文章、中文的句子。</p>
+<h4>Links to files with odd names</h4>
+<p>[Relatório final](../Relatórios/relatório final (v2).md) and<br>
+<a href="my notes/first draft.md">spaced</a> and<br>
+![foto](imagens/férias%202026/praia 🏖️.jpg)</p>
+<h2>🚀</h2>
+<h2><code>code</code> in a heading <strong>bold</strong> and <span class="wordmark">Lauda</span></h2>
+<p>Emoji alone: 😀😃😄 and a keycap 1️⃣ and a text-style ☺︎.</p>

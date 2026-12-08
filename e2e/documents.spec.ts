@@ -354,19 +354,36 @@ test("the text width eases and the reader's place stays", async () => {
   const before = await topParagraph();
   const startWidth = await width();
 
+  // Every frame the page draws is read in the page itself, for three seconds
+  // from before the click: read from here one at a time, a slow test machine
+  // stepped over the whole easing between two readings.
+  type Watched = typeof globalThis & { drawn?: { width: number; top: number }[]; watching?: boolean };
+  await preview.evaluate(() => {
+    const page = globalThis as Watched;
+    const article = document.querySelector("article");
+    const paragraphs = [...document.querySelectorAll("#content > p")];
+    const started = performance.now();
+    page.drawn = [];
+    page.watching = true;
+    // Read once the frame is done, after the page put itself back.
+    const read = () =>
+      setTimeout(() => {
+        page.drawn?.push({
+          width: article?.getBoundingClientRect().width ?? 0,
+          top: paragraphs.findIndex((paragraph) => paragraph.getBoundingClientRect().bottom > 1),
+        });
+        if (performance.now() - started < 3000) requestAnimationFrame(read);
+        else page.watching = false;
+      });
+    requestAnimationFrame(read);
+  });
   await window.locator(".width-button").click();
-  const widths: number[] = [];
-  const tops: number[] = [];
-  for (let sample = 0; sample < 6; sample++) {
-    await window.waitForTimeout(40);
-    widths.push(await width());
-    tops.push(await topParagraph());
-  }
-  await window.waitForTimeout(400);
+  await expect.poll(() => preview.evaluate(() => (globalThis as Watched).watching), { timeout: 6000 }).toBe(false);
+  const drawn = await preview.evaluate(() => (globalThis as Watched).drawn ?? []);
   const endWidth = await width();
   expect(endWidth).toBeGreaterThan(startWidth);
-  expect(widths.some((each) => each > startWidth + 1 && each < endWidth - 1)).toBe(true);
-  expect(tops).toEqual(tops.map(() => before));
+  expect(drawn.some(({ width }) => width > startWidth + 1 && width < endWidth - 1)).toBe(true);
+  expect(drawn.map(({ top }) => top)).toEqual(drawn.map(() => before));
   expect(await topParagraph()).toBe(before);
   await app.close();
 });

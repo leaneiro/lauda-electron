@@ -99,7 +99,13 @@ export async function clickMenu(app: ElectronApplication, ...path: string[]): Pr
   }, path);
 }
 
-/// Ends the app at once, whatever it still asks about.
+/// Ends the app at once, whatever it still asks about, and waits until it
+/// has gone, as app.close() does: the next test's app never starts beside
+/// one still shutting down.
 export async function forceQuit(app: ElectronApplication): Promise<void> {
+  const child = app.process();
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise((resolve) => child.once("exit", resolve));
   await app.evaluate(({ app }) => app.exit(0)).catch(() => {});
+  await exited;
 }

@@ -393,6 +393,38 @@ test("TABS-01.2 a tab dragged along the strip becomes active and comes whole int
   await forceQuit(app);
 });
 
+test("TABS-01.2 a tab made active in the middle of a drag comes whole into view once let go", async () => {
+  test.slow();
+  const { app, window } = await openTwenty();
+  await stepTo(app, window, "01.md");
+  await expect.poll(() => stripScrollLeft(window)).toBe(0);
+  expect(await placeOf(window, "20.md")).toBe("out");
+
+  const first = await grabPoint(window, "01.md");
+  await window.mouse.down();
+  await window.mouse.move(first.x + 10, first.y, { steps: 5 });
+  await window.waitForTimeout(100);
+  await pressTabShortcut(app, true);
+  await window.waitForTimeout(100);
+  await window.mouse.up();
+  await expect(selectedTitle(window)).toHaveText("20.md");
+  await expect.poll(() => placeOf(window, "20.md")).toBe("whole");
+
+  await stepTo(app, window, "01.md");
+  await expect.poll(() => stripScrollLeft(window)).toBe(0);
+  expect(await placeOf(window, "20.md")).toBe("out");
+  const second = await grabPoint(window, "02.md");
+  await window.mouse.down();
+  await window.mouse.move(second.x + 10, second.y, { steps: 5 });
+  await window.waitForTimeout(100);
+  await sendCommand(app, "new");
+  await expect(selectedTitle(window)).toHaveText("Untitled");
+  await window.mouse.up();
+  await expect(selectedTitle(window)).toHaveText("Untitled");
+  await expect.poll(() => placeOf(window, null)).toBe("whole");
+  await forceQuit(app);
+});
+
 test("TABS-01.3 the active tab stays whole in view as the strip's width changes", async () => {
   const { app, window } = await launch({ files: numberedFiles(20) });
   await expect(tabs(window)).toHaveCount(20);

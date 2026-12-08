@@ -1,7 +1,7 @@
 import type { TranslationKey } from "../shared/i18n";
 import { rowTarget } from "../shared/keyboard-row";
 import { previewWidths, type ViewMode } from "../shared/settings";
-import { scrollRevealing, wheelShift } from "../shared/tab-strip";
+import { scrollRevealing, truncateMiddle, wheelShift } from "../shared/tab-strip";
 import { ChoiceGroup } from "./choice-group";
 import type { WindowContext } from "./context";
 import type { LaudaDocument } from "./document";
@@ -35,6 +35,12 @@ export class TitleBar {
   /// observed: an observer's first report comes a frame later and would undo
   /// a scroll by hand.
   private readonly resizes = new ResizeObserver(() => this.revealSelected());
+  /// A tab's name is fitted to it again whenever the tab changes width.
+  private readonly nameRooms = new ResizeObserver((entries) => {
+    for (const { target } of entries) if (target instanceof HTMLElement) this.fitName(target);
+  });
+  /// Measures names in the tabs' own font, to shorten one that doesn't fit.
+  private readonly measure = document.createElement("canvas").getContext("2d");
   /// The selection the strip last followed: it follows the selection when it
   /// changes, not while the reader scrolls it by hand (TABS-02.2).
   private followedId: string | null = null;
@@ -181,6 +187,20 @@ export class TitleBar {
     );
   }
 
+  /// Shows as much of a tab's name as fits it, shortened in the middle as
+  /// the native tab's is. The whole name stays the tab's label.
+  private fitName(tab: HTMLElement): void {
+    const title = tab.querySelector<HTMLElement>(".tab-title");
+    const name = tab.getAttribute("aria-label") ?? "";
+    if (!title || !this.measure || tab.classList.contains("is-leaving")) return;
+    const style = getComputedStyle(tab);
+    const room = tab.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight);
+    const measure = this.measure;
+    measure.font = getComputedStyle(title).font;
+    const shown = truncateMiddle(name, (text) => measure.measureText(text).width <= room);
+    if (title.textContent !== shown) title.textContent = shown;
+  }
+
   private renderTabs(): void {
     // A lone document has a title, not a tab: on the way from two documents
     // to one both tabs go, and the title bar changes once they have.
@@ -197,6 +217,7 @@ export class TitleBar {
       this.resizes.observe(tab);
       window.setTimeout(() => {
         this.resizes.unobserve(tab);
+        this.nameRooms.unobserve(tab);
         tab.remove();
       }, tabAnimation);
       this.tabs.delete(id);
@@ -209,6 +230,7 @@ export class TitleBar {
         this.drag.cancel();
         tab = this.makeTab(document);
         this.tabs.set(document.id, tab);
+        this.nameRooms.observe(tab);
         if (this.workspace.tabsAreIn) {
           tab.classList.add("is-entering");
           const entering = tab;
@@ -259,12 +281,12 @@ export class TitleBar {
     tab.classList.toggle("is-selected", isSelected);
     tab.setAttribute("aria-selected", String(isSelected));
     tab.tabIndex = isSelected ? 0 : -1;
+    const renamed = tab.getAttribute("aria-label") !== document.title;
     tab.setAttribute("aria-label", document.title);
     tab.classList.toggle("clear", !isSelected);
     tab.classList.toggle("is-edited", document.isEdited);
     tab.title = document.filePath ?? document.title;
-    const title = tab.querySelector(".tab-title");
-    if (title && title.textContent !== document.title) title.textContent = document.title;
+    if (renamed) this.fitName(tab);
     const close = tab.querySelector<HTMLElement>(".tab-close");
     close?.setAttribute(
       "aria-label",

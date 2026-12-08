@@ -408,12 +408,13 @@ body.platform-darwin .window-title {
   transform: scale(0.94);
   pointer-events: none;
 }
-/* Tabs share the strip, narrowing as more open, down to little more than
-   their close button, as the native ones do. */
+/* Tabs share the strip, narrowing as more open, down to the native ones'
+   narrowest, where each still shows its name (TitleBar shortens it in the
+   middle); more tabs than fit at that width scroll the strip. */
 .tab {
   position: relative;
   flex: 0 1 220px;
-  min-width: 48px;
+  min-width: 120px;
   max-width: 220px;
   height: 28px;
   border-radius: 14px;

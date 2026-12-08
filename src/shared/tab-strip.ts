@@ -29,3 +29,23 @@ export function scrollRevealing(tab: { left: number; right: number }, view: Stri
 export function wheelShift(deltaX: number, deltaY: number): number {
   return Math.abs(deltaX) > Math.abs(deltaY) ? deltaX : deltaY;
 }
+
+/// A tab's name shortened in the middle to fit, as the native tab's is
+/// (`truncationMode(.middle)`): as much of its start and its end as `fits`
+/// the tab, the ellipsis between, and never a character cut in two.
+export function truncateMiddle(name: string, fits: (shown: string) => boolean): string {
+  if (fits(name)) return name;
+  const characters = [...new Intl.Segmenter().segment(name)].map(({ segment }) => segment);
+  const keeping = (count: number) => {
+    const start = Math.ceil(count / 2);
+    return `${characters.slice(0, start).join("")}…${characters.slice(characters.length - (count - start)).join("")}`;
+  };
+  let fitting = 0;
+  let tooMany = characters.length;
+  while (tooMany - fitting > 1) {
+    const count = Math.floor((fitting + tooMany) / 2);
+    if (fits(keeping(count))) fitting = count;
+    else tooMany = count;
+  }
+  return keeping(fitting);
+}

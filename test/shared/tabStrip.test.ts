@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type StripView, scrollRevealing, wheelShift } from "../../src/shared/tab-strip";
+import { type StripView, scrollRevealing, truncateMiddle, wheelShift } from "../../src/shared/tab-strip";
 
 const tab = (number: number) => ({ left: (number - 1) * 54, right: number * 54 });
 
@@ -62,5 +62,29 @@ describe("the tab strip", () => {
     expect(scrollRevealing(tab(5), twenty(30))).toBe(30);
     expect(scrollRevealing(tab(9), twenty(56))).toBe(56);
     expect(scrollRevealing(tab(9), twenty(432))).toBe(432);
+  });
+});
+
+// A tab's name shortened in the middle, as the native tab's is
+// (truncationMode(.middle)).
+describe("a tab's name in the room it has", () => {
+  const fitsIn = (characters: number) => (shown: string) =>
+    [...new Intl.Segmenter().segment(shown)].length <= characters;
+
+  it("shows a name that fits as it is", () => {
+    expect(truncateMiddle("01.md", fitsIn(9))).toBe("01.md");
+  });
+
+  it("keeps as much of the start and the end as fits, the ellipsis between", () => {
+    expect(truncateMiddle("notes-from-the-meeting.md", fitsIn(9))).toBe("note…g.md");
+    expect(truncateMiddle("notes-from-the-meeting.md", fitsIn(10))).toBe("notes…g.md");
+  });
+
+  it("never cuts a character in two", () => {
+    expect(truncateMiddle("👩‍💻👩‍💻👩‍💻👩‍💻👩‍💻.md", fitsIn(4))).toBe("👩‍💻👩‍💻…d");
+  });
+
+  it("shows the ellipsis alone when nothing more fits", () => {
+    expect(truncateMiddle("notes.md", fitsIn(1))).toBe("…");
   });
 });

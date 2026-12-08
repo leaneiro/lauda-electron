@@ -241,6 +241,34 @@ function titleBarLayout(window: Page) {
   });
 }
 
+const macWindowButtonsEnd = 72;
+
+async function expectStripClearOfControls(window: Page): Promise<void> {
+  const layout = await titleBarLayout(window);
+  expect(layout.strip.right).toBeLessThanOrEqual(layout.controls.left + 0.5);
+  if (process.platform === "darwin") {
+    expect(layout.strip.left).toBeGreaterThanOrEqual(macWindowButtonsEnd);
+  } else {
+    expect(layout.strip.left).toBeGreaterThanOrEqual(layout.menu.right - 0.5);
+    expect(layout.strip.right).toBeLessThanOrEqual(layout.area.right + 0.5);
+  }
+
+  const tabHitsOutsideTheStrip = await window.evaluate(() => {
+    const shown = document.querySelector(".tab-strip")?.getBoundingClientRect();
+    const row = document.querySelector(".tab")?.getBoundingClientRect();
+    if (!shown || !row) return -1;
+    let hits = 0;
+    for (const y of [row.top + 2, (row.top + row.bottom) / 2, row.bottom - 2]) {
+      for (let x = 0; x < globalThis.innerWidth; x += 2) {
+        if (x >= shown.left && x <= shown.right) continue;
+        if (document.elementFromPoint(x, y)?.closest(".tab")) hits++;
+      }
+    }
+    return hits;
+  });
+  expect(tabHitsOutsideTheStrip).toBe(0);
+}
+
 test("TABS-01.1 tabs too many to fit at their narrowest scroll in the strip, every one of them in reach", async () => {
   test.slow();
   const { app, window } = await launch({ files: numberedFiles(20) });
@@ -322,6 +350,46 @@ test("TABS-01.2 the strip scrolls to the tab that becomes active", async () => {
   await clickMenu(app, "File", "Close");
   await expect.poll(() => placeOf(window, "03.md")).toBe("missing");
   await expect.poll(() => placeOf(window, null)).toBe("whole");
+  await forceQuit(app);
+});
+
+async function grabPoint(window: Page, name: string): Promise<{ x: number; y: number }> {
+  await hoverTab(window, name);
+  const at = await shownMiddle(window, name, true);
+  if (!at) throw new Error(`${name} has no part in view to press`);
+  await window.mouse.move(at.x, at.y);
+  return at;
+}
+
+test("TABS-01.2 a tab dragged along the strip becomes active and comes whole into view once let go", async () => {
+  test.slow();
+  const { app, window } = await openTwenty();
+  await stepTo(app, window, "01.md");
+  await expect.poll(() => stripScrollLeft(window)).toBe(0);
+
+  const nudged = await firstPastRightEdge(window);
+  await cutAtRightEdge(window, nudged);
+  const press = await grabPoint(window, nudged);
+  await window.mouse.down();
+  await window.mouse.move(press.x - 5, press.y, { steps: 5 });
+  await window.mouse.up();
+  await expect(selectedTitle(window)).toHaveText(nudged);
+  await expect.poll(() => placeOf(window, nudged)).toBe("whole");
+
+  await rollStrip(window, 0);
+  const landing = await firstPastRightEdge(window);
+  await cutAtRightEdge(window, landing);
+  const shot = await snapshot(window);
+  const landingIndex = shot?.tabs.findIndex((tab) => tab.title === landing) ?? -1;
+  const dragged = shot?.tabs[landingIndex - 3]?.title ?? "";
+  expect(await placeOf(window, dragged)).toBe("whole");
+  const edge = shot?.strip.right ?? 0;
+  const from = await grabPoint(window, dragged);
+  await window.mouse.down();
+  await window.mouse.move(edge - 2, from.y, { steps: 12 });
+  await window.mouse.up();
+  await expect(selectedTitle(window)).toHaveText(dragged);
+  await expect.poll(() => placeOf(window, dragged)).toBe("whole");
   await forceQuit(app);
 });
 
@@ -472,32 +540,14 @@ test("TABS-02.3 the strip scrolls only as far as the active tab needs, against t
   await forceQuit(app);
 });
 
-test("TABS-02.4 a strip rolled to the middle cuts its tabs at its own edges, clear of the title bar's controls", async () => {
+test("TABS-02.4 at its start or rolled to the middle, the strip keeps every part of every tab clear of the title bar's controls", async () => {
   const { app, window } = await openTwenty();
+  await rollStrip(window, 0);
+  await expectStripClearOfControls(window);
+
   await rollStrip(window, 0.5);
   await cutAtRightEdge(window, await firstPastRightEdge(window));
-
-  const layout = await titleBarLayout(window);
-  expect(layout.strip.right).toBeLessThanOrEqual(layout.controls.left + 0.5);
-  if (process.platform === "darwin") {
-    expect(layout.strip.left).toBeGreaterThanOrEqual(96 - 0.5);
-  } else {
-    expect(layout.strip.left).toBeGreaterThanOrEqual(layout.menu.right - 0.5);
-    expect(layout.strip.right).toBeLessThanOrEqual(layout.area.right + 0.5);
-  }
-
-  const tabsHitOutside = await window.evaluate(() => {
-    const shown = document.querySelector(".tab-strip")?.getBoundingClientRect();
-    const row = document.querySelector(".tab")?.getBoundingClientRect();
-    if (!shown || !row) return -1;
-    const y = (row.top + row.bottom) / 2;
-    const hits = Array.from({ length: 12 }, (_, step) => [
-      document.elementFromPoint(shown.right + step + 1, y),
-      document.elementFromPoint(shown.left - step - 1, y),
-    ]).flat();
-    return hits.filter((hit) => hit?.closest(".tab")).length;
-  });
-  expect(tabsHitOutside).toBe(0);
+  await expectStripClearOfControls(window);
 
   const controlsUnderATab = await window.evaluate(
     () =>

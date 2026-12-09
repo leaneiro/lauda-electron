@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { type ElectronApplication, expect, type Page, test } from "@playwright/test";
 import { clickMenu, launch, previewFrame } from "./launch";
@@ -351,7 +351,7 @@ test("ENCODING-01.3 an editable file another program writes again in Windows-125
   await app.close();
 });
 
-test("ENCODING-01.7 Rename takes the read-only file along with its bytes", async () => {
+test("ENCODING-01.7 Rename and Move To take the read-only file along with its bytes", async () => {
   const original = corpusFile("windows-1252.md");
   const { app, window, folder } = await launch({ files: { "windows-1252.md": original } });
   await previewFrame(window);
@@ -364,6 +364,17 @@ test("ENCODING-01.7 Rename takes the read-only file along with its bytes", async
   await expect.poll(() => existsSync(renamed)).toBe(true);
   expect(readFileSync(renamed).equals(original)).toBe(true);
   expect(existsSync(join(folder, "windows-1252.md"))).toBe(false);
+  await expectReadOnly(window);
+
+  const elsewhere = join(folder, "moved");
+  mkdirSync(elsewhere);
+  await app.evaluate(({ dialog }, path) => {
+    dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [path] })) as typeof dialog.showOpenDialog;
+  }, elsewhere);
+  await clickMenu(app, "File", "Move To…");
+  await expect.poll(() => existsSync(join(elsewhere, "ata.md"))).toBe(true);
+  expect(readFileSync(join(elsewhere, "ata.md")).equals(original)).toBe(true);
+  expect(existsSync(renamed)).toBe(false);
   await expectReadOnly(window);
   await app.close();
 });

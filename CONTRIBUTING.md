@@ -147,8 +147,10 @@ Each sentence is a rule in `.dependency-cruiser.cjs`, and
 - A document's text travels with the encoding it goes back in
   (`FileText`): from the main process when the file opens, when another
   program changes it and when it comes back from the Trash, and to it with
-  each `doc:write`. The main process keeps no encoding of its own. With
-  none, the window locks the document as it does one in the Trash.
+  each `doc:write`, which checks it is one the app writes. The window's
+  document says which encoding each write is in, and the watcher keeps the
+  last it saw only to tell a change of encoding alone. With none, the
+  window locks the document as it does one in the Trash.
 - The main process follows each open document's file (`DocumentWatcher`
   in `files.ts`): another program's change, a rename in its folder, and
   the way to the Trash and back, told by which file it is (`trash.ts`),

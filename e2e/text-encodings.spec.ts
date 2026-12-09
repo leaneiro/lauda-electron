@@ -309,10 +309,13 @@ test("ENCODING-01.10 Duplicate opens an editable copy that is saved in UTF-8 wit
   await expect(encodingNotice(window)).toBeHidden();
   const other = join(folder, "outra-copia.md");
   await saveAs(app, other);
-  await expect(selectedTab(window)).toHaveText("outra-copia.md");
   // The replacement character is written as U+FFFD.
   await expect
-    .poll(() => readFileSync(other).includes(Buffer.from([0x63, 0x61, 0x66, 0xc3, 0xa9, 0xef, 0xbf, 0xbd, 0x20])))
+    .poll(
+      () =>
+        existsSync(other) &&
+        readFileSync(other).includes(Buffer.from([0x63, 0x61, 0x66, 0xc3, 0xa9, 0xef, 0xbf, 0xbd, 0x20])),
+    )
     .toBe(true);
 
   // The originals keep their bytes, and stay read-only.

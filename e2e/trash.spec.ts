@@ -462,6 +462,7 @@ test("TRASH-01.8 a write still on its way under the name the file left is held b
           "doc:write",
           path,
           "late",
+          "utf-8",
         ),
       path,
     );

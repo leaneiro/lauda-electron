@@ -23,6 +23,14 @@ const markedEncodings: { mark: number[]; encoding: TextEncoding; label: string }
   { mark: utf16BigEndianMark, encoding: "utf-16be", label: "utf-16be" },
 ];
 
+const textEncodings: readonly TextEncoding[] = ["utf-8", ...markedEncodings.map(({ encoding }) => encoding)];
+
+/// Whether a value the window sent is an encoding the app writes: a type
+/// is no check at run time.
+export function isTextEncoding(value: unknown): value is TextEncoding {
+  return textEncodings.includes(value as TextEncoding);
+}
+
 const replacementCharacter = String.fromCharCode(0xfffd);
 
 /// The web's "latin1" is Windows-1252, which is ISO 8859-1 with the curly
@@ -102,7 +110,8 @@ export function encodeText(text: string, encoding: TextEncoding): Uint8Array {
     case "utf-16be":
       return Buffer.concat([Buffer.from(utf16BigEndianMark), Buffer.from(text, "utf16le").swap16()]);
     default:
-      // A window taken over by a bug in the page names no encoding of its own.
+      // The requests check the encoding first (isTextEncoding): anything
+      // else is a bug.
       throw new Error("Not an encoding the app writes");
   }
 }

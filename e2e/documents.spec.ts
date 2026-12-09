@@ -500,6 +500,7 @@ test("the window can only write the files it was handed", async () => {
         "doc:write",
         path,
         "written anyway",
+        "utf-8",
       ),
     elsewhere,
   );
@@ -514,10 +515,31 @@ test("the window can only write the files it was handed", async () => {
         "doc:write",
         path,
         "# Mine, again\n",
+        "utf-8",
       ),
     opened,
   );
   expect(allowed).toMatchObject({ ok: true });
+  expect(readFileSync(opened, "utf8")).toBe("# Mine, again\n");
+
+  // Only a text, and in an encoding the app writes (features/F03, ENCODING-01.2).
+  for (const [contents, encoding] of [
+    ["# Mine, once more\n", "latin1"],
+    ["# Mine, once more\n", null],
+    [[0xff, 0x00], "utf-8"],
+  ] as const) {
+    const refused = await window.evaluate(
+      ([path, contents, encoding]) =>
+        (globalThis as unknown as { lauda: { invoke: (c: string, ...a: unknown[]) => Promise<unknown> } }).lauda.invoke(
+          "doc:write",
+          path,
+          Array.isArray(contents) ? new Uint8Array(contents) : contents,
+          encoding,
+        ),
+      [opened, contents, encoding] as const,
+    );
+    expect(refused).toMatchObject({ ok: false });
+  }
   expect(readFileSync(opened, "utf8")).toBe("# Mine, again\n");
   await forceQuit(app);
 });

@@ -4,7 +4,7 @@ import { app, type BrowserWindow, dialog, type IpcMainInvokeEvent, shell } from 
 import type { Strings } from "../../shared/i18n";
 import { isImagePath } from "../../shared/markdown/content-policy";
 import { askWhereToSave, messageOf, showError, showMessage, showWarning } from "../dialogs";
-import { type DocumentWatcher, encodeText, writeAtomically } from "../files";
+import { type DocumentWatcher, encodeText, isTextEncoding, writeAtomically } from "../files";
 import type { GrantedFiles } from "../granted-files";
 import { freePathIn, importImages, savePastedImage } from "../images";
 import { forgetDocumentFolder, registerDocumentFolder } from "../protocols";
@@ -14,6 +14,10 @@ import { handle, notGranted } from "./handle";
 /// Nothing written, and no failure to tell: the file is not where the write
 /// was asked, and the news of where it went is on its way to the window.
 const withheld = { ok: false, withheld: true } as const;
+
+/// What a write of something other than a text, or in an encoding the app
+/// doesn't write, gets back: only a bug in the page asks for one.
+const notText = { ok: false, error: "Not a text the app writes" } as const;
 
 /// What the document requests work with: the files the window was handed,
 /// the watcher that tells of changes made elsewhere, the recent files, the
@@ -51,6 +55,7 @@ export function registerDocumentRequests({
     // under the old name): the document follows the new name, and the old
     // one is not to be made again.
     if (!granted.has(filePath)) return granted.wasLeft(filePath) ? withheld : notGranted;
+    if (typeof text !== "string" || !isTextEncoding(encoding)) return notText;
     // Asked of the disk now, not of what the watcher last heard: the
     // autosave can come before the news that the file was thrown away,
     // and would make the file again where it was.
@@ -206,7 +211,8 @@ export function registerDocumentRequests({
     return result.response === 1 ? "useFile" : "keep";
   });
   handle("doc:watch", (_event, filePath, text, encoding) => {
-    if (granted.has(filePath)) watcher.watch(filePath, { text, encoding });
+    const isFileText = typeof text === "string" && (encoding === null || isTextEncoding(encoding));
+    if (granted.has(filePath) && isFileText) watcher.watch(filePath, { text, encoding });
   });
   handle("doc:unwatch", (_event, filePath) => watcher.unwatch(filePath));
   handle("doc:show-error", async (event, message, detail) => {

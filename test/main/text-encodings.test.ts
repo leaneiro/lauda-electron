@@ -11,7 +11,7 @@ vi.mock("electron", () => ({
 afterAll(() => rmSync(userData, { recursive: true, force: true }));
 
 const { RecentFiles, SettingsStore, readSession, readWindowState } = await import("../../src/main/store");
-const { decodeText, encodeText, readText, writeAtomically } = await import("../../src/main/files");
+const { decodeText, encodeText, isTextEncoding, readText, writeAtomically } = await import("../../src/main/files");
 
 const byteOrderMark = String.fromCharCode(0xfeff);
 const replacementCharacter = String.fromCharCode(0xfffd);
@@ -88,7 +88,10 @@ describe("ENCODING-01.2 a file read for sure goes back as it came", () => {
     rmSync(folder, { recursive: true, force: true });
   });
 
-  it("refuses an encoding the app doesn't write", () => {
+  /// A type is no check at run time: what the window sends is checked.
+  it("knows the encodings it writes from anything else", () => {
+    for (const encoding of ["utf-8", "utf-8-bom", "utf-16le", "utf-16be"]) expect(isTextEncoding(encoding)).toBe(true);
+    for (const other of ["latin1", "utf-32le", null, undefined, 8, {}]) expect(isTextEncoding(other)).toBe(false);
     expect(() => encodeText(note, "latin1" as never)).toThrow();
   });
 });

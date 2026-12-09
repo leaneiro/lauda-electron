@@ -25,6 +25,9 @@ export async function launch(
   options: {
     files?: Record<string, string | Uint8Array>;
     settings?: object;
+    /// The settings file exactly as another program left it, in place of
+    /// `settings`.
+    settingsText?: string;
     locale?: string;
     windowState?: object;
     /// A data folder made beforehand, as an older version left it, used as
@@ -40,7 +43,10 @@ export async function launch(
   mkdirSync(trash, { recursive: true });
   if (!options.userData) {
     mkdirSync(userData, { recursive: true });
-    writeFileSync(join(userData, "settings.json"), JSON.stringify({ hasShownWelcomeGuide: true, ...options.settings }));
+    writeFileSync(
+      join(userData, "settings.json"),
+      options.settingsText ?? JSON.stringify({ hasShownWelcomeGuide: true, ...options.settings }),
+    );
     if (options.windowState) writeFileSync(join(userData, "window-state.json"), JSON.stringify(options.windowState));
   }
   const paths = Object.entries(options.files ?? {}).map(([name, contents]) => {

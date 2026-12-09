@@ -30,7 +30,6 @@ const { RecentFiles, SettingsStore, readSession, readWindowState } = await impor
 const pending: Record<string, string> = {
   "encodings/utf-16le-bom.md": "T3.1, reading a file in UTF-16 by its byte order mark",
   "encodings/utf-16be-bom.md": "T3.1, reading a file in UTF-16 by its byte order mark",
-  "data-folder/settings.bom.json": "T3.1, reading the data folder's files with a byte order mark",
   "encodings/windows-1252.md": "T3.2, decoding what isn't UTF-8 as Windows-1252",
   "encodings/utf-8-bad-byte.md": "T3.2, a UTF-8 file with one stray byte",
   "markdown/front-matter.md": "T3.3, YAML front matter in the outline and the preview",

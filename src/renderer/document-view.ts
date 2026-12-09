@@ -55,9 +55,7 @@ export class DocumentView {
   private awayTimer: number | undefined;
   private readonly resizeObserver: ResizeObserver;
   private readonly unsubscribe: () => void;
-  /// Over the panes while the document's file is in the Trash
-  /// (TrashNotice.swift): the text faded behind, and a card saying why it
-  /// takes no edits.
+  /// Over the panes while the document's file is in the Trash.
   private readonly trashNotice: HTMLElement;
   private showsTrash = false;
 
@@ -324,27 +322,35 @@ export class DocumentView {
 
   // MARK: - The Trash
 
+  /// A notice over the panes (TrashNotice.swift): the text faded behind,
+  /// and a card saying why it takes no edits, and what to do about it.
+  private makeNotice(name: string, symbol: string, title: string, detail: string, button?: HTMLElement): HTMLElement {
+    const notice = element("div", `notice ${name}`);
+    notice.hidden = true;
+    const card = element("div", "notice-card glass still");
+    const drawn = element("span", "notice-symbol");
+    drawn.innerHTML = symbol;
+    card.append(drawn, element("h2", "notice-title", title), element("p", "notice-detail", detail));
+    if (button) card.append(button);
+    notice.append(card);
+    this.panes.append(notice);
+    return notice;
+  }
+
   private makeTrashNotice(): HTMLElement {
     const { t } = this.context;
-    const notice = element("div", "trash-notice");
-    notice.hidden = true;
-    const card = element("div", "trash-card glass still");
-    const symbol = element("span", "trash-symbol");
-    symbol.innerHTML = icons.trash;
     const button = element("button", "trash-show", t("Show in Trash"));
     button.type = "button";
     button.addEventListener("click", () => {
       if (this.document.filePath) void this.context.lauda.invoke("doc:show-in-trash", this.document.filePath);
     });
-    card.append(
-      symbol,
-      element("h2", "trash-title", t("This file is in the Trash")),
-      element("p", "trash-detail", t("Put it back to keep editing.")),
+    return this.makeNotice(
+      "trash-notice",
+      icons.trash,
+      t("This file is in the Trash"),
+      t("Put it back to keep editing."),
       button,
     );
-    notice.append(card);
-    this.panes.append(notice);
-    return notice;
   }
 
   /// The file went to the Trash, or came back. Going, the panes give up the

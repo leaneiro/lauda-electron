@@ -46,6 +46,11 @@ async function start(): Promise<void> {
       .filter(Boolean);
     if (paths.length > 0) void lauda.invoke("app:open-files", paths);
   });
+
+  // Last, once every listener is in place: the main process holds the files
+  // of the launch until the page says so, since an event that reaches it
+  // before its listener is lost.
+  void lauda.invoke("window:listening");
 }
 
 void start();

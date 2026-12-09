@@ -5,6 +5,9 @@ import type { Settings, ViewMode } from "./settings";
 /// arguments each request takes and what it answers.
 export interface Requests {
   "app:init": { args: []; result: InitialState };
+  /// The window's page listens for the events below: what the main process
+  /// held for it (the files to open, the welcome guide) goes out now.
+  "window:listening": { args: []; result: void };
   "settings:fit-window": { args: [height: number]; result: void };
   "app:open-external": { args: [url: string]; result: void };
   "app:read-clipboard": { args: []; result: string };

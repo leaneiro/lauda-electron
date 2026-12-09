@@ -76,8 +76,8 @@ const webPreferences: Electron.WebPreferences = {
 /// is quitting by way of it. Each changes through a named step below.
 export class DocumentWindow {
   private window: BrowserWindow | null = null;
-  /// The page has asked for its first state (app:init). Events sent before
-  /// that would be lost, so they wait for it.
+  /// The page listens for events (window:listening). Events sent before
+  /// that are lost, so they wait for it.
   private pageIsReady = false;
   private readonly waiting: (() => void)[] = [];
   /// Every tab has answered (kept, saved or dropped), so the next close
@@ -104,14 +104,14 @@ export class DocumentWindow {
     else this.waiting.push(action);
   }
 
-  /// The page has asked for its first state. What waited goes out after
-  /// the answer, which the page needs before anything else.
-  pageAskedForState(sender: WebContents): void {
+  /// The page listens: what waited goes out. Its asking for its first state
+  /// (app:init) was taken for that before, but it sets its listeners up
+  /// after the answer, and an event could reach it first and be lost: the
+  /// files of a launch then never opened (seen in the Ubuntu test machine).
+  pageListens(sender: WebContents): void {
     if (sender !== this.window?.webContents) return;
-    setImmediate(() => {
-      this.pageIsReady = true;
-      for (const action of this.waiting.splice(0)) action();
-    });
+    this.pageIsReady = true;
+    for (const action of this.waiting.splice(0)) action();
   }
 
   /// Quitting asks the window first: unsaved untitled text is reviewed and

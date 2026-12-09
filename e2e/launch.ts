@@ -1,3 +1,4 @@
+import { once } from "node:events";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -64,7 +65,10 @@ export async function launch(
     },
   });
   const window = await app.firstWindow();
-  await window.waitForSelector("#titlebar");
+  // The page is up, not only its HTML: it takes the platform's look and
+  // sets its listeners up in one go (app.ts), so what a test does next
+  // reaches an app that has started.
+  await window.waitForSelector("body[class*='platform-']");
   return { app, window, folder: documents, trash };
 }
 
@@ -96,7 +100,13 @@ export async function clickMenu(app: ElectronApplication, ...path: string[]): Pr
   }, path);
 }
 
-/// Ends the app at once, whatever it still asks about.
+/// Ends the app at once, whatever it still asks about, and waits until it
+/// has gone, as app.close() does: the next test's app never starts beside
+/// one still shutting down.
 export async function forceQuit(app: ElectronApplication): Promise<void> {
+  const child = app.process();
+  if (child.exitCode !== null || child.signalCode !== null) return;
+  const exited = once(child, "exit");
   await app.evaluate(({ app }) => app.exit(0)).catch(() => {});
+  await exited;
 }

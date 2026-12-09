@@ -102,11 +102,20 @@ describe("ENCODING-01.3 a file the app isn't sure how to read has no encoding to
   });
 
   it("zero bytes with no byte order mark: UTF-16 without one, or a binary, read as Windows-1252", () => {
-    expect(decodeText(new Uint8Array(Buffer.from("# A", "utf16le")))).toEqual({ text: "#\0 \0A\0", encoding: null });
-    expect(decodeText(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x00, 0x1a]))).toEqual({
-      text: "‰PNG\0\x1a",
+    expect(decodeText(new Uint8Array(Buffer.from("# A", "utf16le")))).toEqual({
+      text: `#${replacementCharacter} ${replacementCharacter}A${replacementCharacter}`,
       encoding: null,
     });
+    expect(decodeText(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x00, 0x1a]))).toEqual({
+      text: `‰PNG${replacementCharacter}\x1a`,
+      encoding: null,
+    });
+  });
+
+  it("a zero byte, which is no text, shows as the replacement character", () => {
+    expect(decodeText(new Uint8Array([0x23, 0x00, 0xe3, 0x00])).text).toBe(
+      `#${replacementCharacter}ã${replacementCharacter}`,
+    );
   });
 
   /// FF FE 00 00 is UTF-32's little-endian mark, not UTF-16's followed by a NUL.
@@ -120,7 +129,10 @@ describe("ENCODING-01.3 a file the app isn't sure how to read has no encoding to
 
   it("UTF-32 without one has zero bytes, and is read as Windows-1252", () => {
     const withoutMark = utf32("ab", true).subarray(4);
-    expect(decodeText(withoutMark)).toEqual({ text: "a\0\0\0b\0\0\0", encoding: null });
+    expect(decodeText(withoutMark)).toEqual({
+      text: `a${replacementCharacter.repeat(3)}b${replacementCharacter.repeat(3)}`,
+      encoding: null,
+    });
   });
 
   it("UTF-16 whose bytes aren't all UTF-16 after its byte order mark", () => {

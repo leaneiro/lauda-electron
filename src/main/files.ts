@@ -85,16 +85,24 @@ function decodeUnsure(data: Uint8Array): string {
 /// UTF-32, zero bytes with no mark (UTF-16 without one, a binary) as
 /// Windows-1252, and what was nearly UTF-8 as decodeUnsure says.
 export function decodeText(data: Uint8Array): FileText {
-  if (startsWith(data, utf32LittleEndianMark)) return { text: decodeUTF32(data.subarray(4), true), encoding: null };
-  if (startsWith(data, utf32BigEndianMark)) return { text: decodeUTF32(data.subarray(4), false), encoding: null };
+  if (startsWith(data, utf32LittleEndianMark)) return unsure(decodeUTF32(data.subarray(4), true));
+  if (startsWith(data, utf32BigEndianMark)) return unsure(decodeUTF32(data.subarray(4), false));
   for (const { mark, encoding, label } of markedEncodings) {
     if (!startsWith(data, mark)) continue;
     const text = decodeStrictly(data, label);
-    return text === null ? { text: new TextDecoder(label).decode(data), encoding: null } : { text, encoding };
+    return text === null ? unsure(new TextDecoder(label).decode(data)) : { text, encoding };
   }
-  if (data.includes(0)) return { text: windows1252.decode(data), encoding: null };
+  if (data.includes(0)) return unsure(windows1252.decode(data));
   const text = decodeStrictly(data, "utf-8");
-  return text === null ? { text: decodeUnsure(data), encoding: null } : { text, encoding: "utf-8" };
+  return text === null ? unsure(decodeUnsure(data)) : { text, encoding: "utf-8" };
+}
+
+/// A text the app isn't sure of. A zero byte is no text, and shows as the
+/// replacement character, as the preview shows it anyway (CommonMark
+/// replaces it): a copy of the text then has no zero byte either, and reads
+/// back with certainty (ENCODING-01.10).
+function unsure(text: string): FileText {
+  return { text: text.replaceAll("\0", replacementCharacter), encoding: null };
 }
 
 /// The text as its file's bytes, in the encoding it came in, byte order mark

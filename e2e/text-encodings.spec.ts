@@ -19,11 +19,13 @@ const shown = (window: Page) => window.locator(".document:not([hidden])");
 const encodingNotice = (window: Page) => shown(window).locator(".encoding-notice");
 const trashNotice = (window: Page) => shown(window).locator(".trash-notice");
 const line = (window: Page, index: number) => shown(window).locator(".cm-line").nth(index);
-const selectedTab = (window: Page) => window.locator(".tab.is-selected .tab-title");
+/// A tab by its document's name, which a narrow tab shortens on screen.
+const tab = (window: Page, name: string) => window.locator(`.tab[aria-label="${name}"]`);
+const selectedTab = (window: Page) => window.locator(".tab.is-selected");
 
 async function showTab(window: Page, name: string): Promise<void> {
-  await window.locator(".tab", { hasText: name }).click();
-  await expect(selectedTab(window)).toHaveText(name);
+  await tab(window, name).click();
+  await expect(selectedTab(window)).toHaveAttribute("aria-label", name);
 }
 
 /// Types at the end of the first line, as the reader would.
@@ -293,14 +295,14 @@ test("ENCODING-01.10 Duplicate opens an editable copy that is saved in UTF-8 wit
 
   await showTab(window, "windows-1252.md");
   await clickMenu(app, "File", "Duplicate");
-  await expect(selectedTab(window)).toHaveText("windows-1252 copy");
+  await expect(selectedTab(window)).toHaveAttribute("aria-label", "windows-1252 copy");
   await expect(encodingNotice(window)).toBeHidden();
   await expect(line(window, 2)).toHaveText(windows1252Line);
   await typeInTitle(window, "x");
   await expect(line(window, 0)).toHaveText("# Notas da reuniãox");
   const copy = join(folder, "copia.md");
   await saveAs(app, copy);
-  await expect(selectedTab(window)).toHaveText("copia.md");
+  await expect(selectedTab(window)).toHaveAttribute("aria-label", "copia.md");
   const shownText = `# Notas da reuniãox\n\n${windows1252Line}\n\n- Conferir o orçamento — já\n- Mandar a ‘ata’\n`;
   await expect.poll(() => readFileSync(copy).equals(Buffer.from(shownText))).toBe(true);
 

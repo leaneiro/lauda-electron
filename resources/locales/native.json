@@ -337,6 +337,14 @@
     "ja": "ここで行った変更を残しますか？それとも現在のファイルを使いますか？",
     "zh-Hans": "要保留你在此处所做的更改，还是使用文件现在的内容？"
   },
+  "Lauda isn't sure of the text encoding. Duplicate the file to edit a copy.": {
+    "pt-BR": "O Lauda não tem certeza da codificação do texto. Duplique o arquivo para editar uma cópia.",
+    "de": "Lauda ist sich der Textcodierung nicht sicher. Dupliziere die Datei, um eine Kopie zu bearbeiten.",
+    "es": "Lauda no está seguro de la codificación del texto. Duplica el archivo para editar una copia.",
+    "fr": "Lauda n’est pas sûr de l’encodage du texte. Dupliquez le fichier pour modifier une copie.",
+    "ja": "Lauda はテキストのエンコーディングを確定できません。ファイルを複製して、コピーを編集してください。",
+    "zh-Hans": "Lauda 无法确定文本编码。请复制此文件，然后编辑副本。"
+  },
   "Light": {
     "pt-BR": "Claro",
     "de": "Hell",
@@ -680,6 +688,14 @@
     "fr": "Ce fichier est dans la Corbeille",
     "ja": "このファイルはゴミ箱にあります",
     "zh-Hans": "此文件在废纸篓中"
+  },
+  "This file opens read-only": {
+    "pt-BR": "Este arquivo abre só para leitura",
+    "de": "Diese Datei wird schreibgeschützt geöffnet",
+    "es": "Este archivo se abre como solo lectura",
+    "fr": "Ce fichier s’ouvre en lecture seule",
+    "ja": "このファイルは読み出し専用で開きます",
+    "zh-Hans": "此文件以只读方式打开"
   },
   "Underline": {
     "pt-BR": "Sublinhado",

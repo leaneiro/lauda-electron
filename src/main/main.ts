@@ -182,7 +182,12 @@ function welcomeGuideText(): string {
 /// the page has it.
 function showWelcomeGuide(delivered?: () => void): void {
   documentWindow.ensure();
-  const document: OpenDocument = { filePath: null, text: welcomeGuideText(), title: strings.t("Welcome") };
+  const document: OpenDocument = {
+    filePath: null,
+    text: welcomeGuideText(),
+    encoding: "utf-8",
+    title: strings.t("Welcome"),
+  };
   withWindow(() => {
     send("workspace:open", document);
     delivered?.();

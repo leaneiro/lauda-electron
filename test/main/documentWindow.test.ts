@@ -36,7 +36,9 @@ const { DocumentWindow } = await import("../../src/main/windows");
 describe("what the main process sends the document window's page", () => {
   it("holds what it sends until the page says it listens, then sends it at once", async () => {
     const documentWindow = new DocumentWindow(() => {});
-    documentWindow.whenReady(() => documentWindow.send("workspace:open", { filePath: "/a.md", text: "# A" }));
+    documentWindow.whenReady(() =>
+      documentWindow.send("workspace:open", { filePath: "/a.md", text: "# A", encoding: "utf-8" }),
+    );
     await new Promise((resolve) => setImmediate(resolve));
     expect(sent).toEqual([]);
 
@@ -49,7 +51,9 @@ describe("what the main process sends the document window's page", () => {
   it("takes no word from another window's page", () => {
     sent.splice(0);
     const documentWindow = new DocumentWindow(() => {});
-    documentWindow.whenReady(() => documentWindow.send("workspace:open", { filePath: "/a.md", text: "# A" }));
+    documentWindow.whenReady(() =>
+      documentWindow.send("workspace:open", { filePath: "/a.md", text: "# A", encoding: "utf-8" }),
+    );
     documentWindow.pageListens({} as Electron.WebContents);
     expect(sent).toEqual([]);
   });

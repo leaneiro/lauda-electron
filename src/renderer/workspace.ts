@@ -121,7 +121,14 @@ export class Workspace {
   }
 
   newDocument(): void {
-    this.add(new LaudaDocument(this.context, { filePath: null, text: "", title: this.nextUntitledTitle() }));
+    this.add(
+      new LaudaDocument(this.context, {
+        filePath: null,
+        text: "",
+        encoding: "utf-8",
+        title: this.nextUntitledTitle(),
+      }),
+    );
   }
 
   /// "Untitled", then "Untitled 2" and on, as a document app names them.
@@ -361,6 +368,9 @@ export class Workspace {
         this.open({
           filePath: null,
           text: document.text,
+          // A copy is a new file, saved in UTF-8 whatever the original's
+          // encoding (ENCODING-01.10).
+          encoding: "utf-8",
           title: this.context.t("%@ copy", withoutExtension(document.title)),
           edited: true,
         });

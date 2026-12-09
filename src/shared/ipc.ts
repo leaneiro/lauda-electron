@@ -112,9 +112,10 @@ export interface FileText {
 export interface OpenDocument {
   filePath: string | null;
   text: string;
-  /// A file's encoding, as in FileText: null opens it read-only. Left out
-  /// for a document without a file, which is saved in UTF-8.
-  encoding?: TextEncoding | null;
+  /// How the text goes back to its file, as in FileText: null opens it
+  /// read-only. UTF-8 for a document without a file, which is saved so
+  /// (ENCODING-01.10).
+  encoding: TextEncoding | null;
   /// For a document without a file: the welcome guide or a duplicate.
   title?: string;
   /// Marks the text as the reader's own change, as a duplicate's is.

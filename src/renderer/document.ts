@@ -68,13 +68,12 @@ export class LaudaDocument {
       text: string;
       title: string;
       edited?: boolean;
-      encoding?: TextEncoding | null;
+      encoding: TextEncoding | null;
     },
   ) {
     this.filePath = options.filePath;
     this.text = options.text;
-    // Left out for a document without a file, which is saved in UTF-8.
-    this.encoding = options.encoding === undefined ? "utf-8" : options.encoding;
+    this.encoding = options.encoding;
     this.savedText = options.filePath ? options.text : null;
     this.baseline = options.text;
     this.startsEdited = options.edited ?? false;

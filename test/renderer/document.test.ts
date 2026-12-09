@@ -26,7 +26,12 @@ function heldWrite() {
 
 function fileDocument(handlers: Handlers = {}, text = "# Notes\n") {
   const { context, requests } = fakeContext({ "doc:write": () => ({ ok: true }), ...handlers });
-  const document = new LaudaDocument(context, { filePath: "/docs/notes.md", text, title: "notes.md" });
+  const document = new LaudaDocument(context, {
+    filePath: "/docs/notes.md",
+    text,
+    title: "notes.md",
+    encoding: "utf-8",
+  });
   return { document, requests };
 }
 
@@ -176,7 +181,12 @@ describe("LaudaDocument", () => {
   /// asks nothing.
   it("a new document is edited once its text differs from what it was made with", () => {
     const { context } = fakeContext();
-    const guide = new LaudaDocument(context, { filePath: null, text: "# Welcome", title: "Welcome" });
+    const guide = new LaudaDocument(context, {
+      filePath: null,
+      text: "# Welcome",
+      title: "Welcome",
+      encoding: "utf-8",
+    });
     expect(guide.isEdited).toBe(false);
     guide.edit("# Welcome!");
     expect(guide.isEdited).toBe(true);
@@ -188,7 +198,13 @@ describe("LaudaDocument", () => {
   /// whatever its text becomes.
   it("a duplicate is edited from the start", () => {
     const { context } = fakeContext();
-    const copy = new LaudaDocument(context, { filePath: null, text: "text", title: "notes copy", edited: true });
+    const copy = new LaudaDocument(context, {
+      filePath: null,
+      text: "text",
+      title: "notes copy",
+      edited: true,
+      encoding: "utf-8",
+    });
     expect(copy.isEdited).toBe(true);
     copy.edit("");
     expect(copy.isEdited).toBe(true);
@@ -196,7 +212,7 @@ describe("LaudaDocument", () => {
 
   it("a new document writes nothing until it has a file", async () => {
     const { context, requests } = fakeContext();
-    const document = new LaudaDocument(context, { filePath: null, text: "", title: "Untitled" });
+    const document = new LaudaDocument(context, { filePath: null, text: "", title: "Untitled", encoding: "utf-8" });
     document.edit("draft");
     await vi.advanceTimersByTimeAsync(autosaveDelay);
     expect(requests).toEqual([]);
@@ -204,7 +220,12 @@ describe("LaudaDocument", () => {
 
   it("Save on a new document asks where, and takes that file's name", async () => {
     const { context, requests } = fakeContext({ "doc:save-as": () => "/docs/draft.md" });
-    const document = new LaudaDocument(context, { filePath: null, text: "draft", title: "Untitled" });
+    const document = new LaudaDocument(context, {
+      filePath: null,
+      text: "draft",
+      title: "Untitled",
+      encoding: "utf-8",
+    });
     expect(await document.save()).toBe(true);
     expect(requests[0]).toEqual({
       channel: "doc:save-as",
@@ -216,7 +237,12 @@ describe("LaudaDocument", () => {
 
   it("a Save As the reader cancels leaves the document as it was", async () => {
     const { context } = fakeContext({ "doc:save-as": () => null });
-    const document = new LaudaDocument(context, { filePath: null, text: "draft", title: "Untitled" });
+    const document = new LaudaDocument(context, {
+      filePath: null,
+      text: "draft",
+      title: "Untitled",
+      encoding: "utf-8",
+    });
     expect(await document.save()).toBe(false);
     expect(document.filePath).toBeNull();
     expect(document.title).toBe("Untitled");
@@ -233,7 +259,12 @@ describe("LaudaDocument", () => {
 
   it("names Windows paths too", () => {
     const { context } = fakeContext();
-    const document = new LaudaDocument(context, { filePath: "C:\\docs\\notes.md", text: "", title: "" });
+    const document = new LaudaDocument(context, {
+      filePath: "C:\\docs\\notes.md",
+      text: "",
+      title: "",
+      encoding: "utf-8",
+    });
     expect(document.title).toBe("notes.md");
     expect(document.folder).toBe("C:\\docs");
   });

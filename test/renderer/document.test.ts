@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LaudaDocument } from "../../src/renderer/document";
-import type { WriteResult } from "../../src/shared/ipc";
+import type { TextEncoding, WriteResult } from "../../src/shared/ipc";
 import { fakeContext, type Handlers, type Request } from "./fakeContext";
 
 /// What the text rests before it is written (document.ts).
@@ -55,7 +55,7 @@ describe("LaudaDocument", () => {
     await vi.advanceTimersByTimeAsync(autosaveDelay - 1);
     expect(writes(requests)).toEqual([]);
     await vi.advanceTimersByTimeAsync(1);
-    expect(writes(requests)).toEqual([["/docs/notes.md", "# Notes\n\nMore"]]);
+    expect(writes(requests)).toEqual([["/docs/notes.md", "# Notes\n\nMore", "utf-8"]]);
     expect(document.isEdited).toBe(false);
     expect(document.savedDate).not.toBeNull();
   });
@@ -68,7 +68,7 @@ describe("LaudaDocument", () => {
     await vi.advanceTimersByTimeAsync(autosaveDelay - 500);
     expect(writes(requests)).toEqual([]);
     await vi.advanceTimersByTimeAsync(500);
-    expect(writes(requests)).toEqual([["/docs/notes.md", "ab"]]);
+    expect(writes(requests)).toEqual([["/docs/notes.md", "ab", "utf-8"]]);
   });
 
   /// An editor writes its text back even when nothing changed; that must
@@ -156,7 +156,7 @@ describe("LaudaDocument", () => {
     expect(writes(requests)).toEqual([]);
     document.releaseWrites();
     expect(await document.autosave()).toBe(true);
-    expect(writes(requests)).toEqual([["/docs/notes.md", "mine, still"]]);
+    expect(writes(requests)).toEqual([["/docs/notes.md", "mine, still", "utf-8"]]);
   });
 
   it("an unchanged document has nothing to write", async () => {
@@ -169,7 +169,7 @@ describe("LaudaDocument", () => {
     const { document, requests } = fileDocument();
     document.edit("saved on purpose");
     expect(await document.save()).toBe(true);
-    expect(writes(requests)).toEqual([["/docs/notes.md", "saved on purpose"]]);
+    expect(writes(requests)).toEqual([["/docs/notes.md", "saved on purpose", "utf-8"]]);
   });
 
   /// The welcome guide opens with text and no file; opening and closing it
@@ -222,11 +222,11 @@ describe("LaudaDocument", () => {
     expect(document.title).toBe("Untitled");
   });
 
-  it("text from outside is saved only when it came from the file", () => {
+  it("the file's text read again is saved", () => {
     const { document } = fileDocument();
-    document.replaceText("reverted", false);
-    expect(document.isEdited).toBe(true);
-    document.replaceText("from another program", true);
+    document.edit("mine");
+    document.replaceText({ text: "from another program", encoding: "utf-8" });
+    expect(document.text).toBe("from another program");
     expect(document.savedText).toBe("from another program");
     expect(document.isEdited).toBe(false);
   });
@@ -268,7 +268,7 @@ describe("LaudaDocument and the Trash (TRASH-01)", () => {
 
     document.putBack();
     expect(await document.autosave()).toBe(true);
-    expect(writes(requests)).toEqual([["/docs/notes.md", "# Notes\n\nMore"]]);
+    expect(writes(requests)).toEqual([["/docs/notes.md", "# Notes\n\nMore", "utf-8"]]);
   });
 
   it("TRASH-01.4 says nothing when a write finds the file already in the Trash", async () => {
@@ -286,12 +286,12 @@ describe("LaudaDocument and the Trash (TRASH-01)", () => {
     document.edit("# Notes\n\nMore");
     // The autosave goes out under the old name, which the file has just left.
     await vi.advanceTimersByTimeAsync(autosaveDelay * 2);
-    expect(writes(requests)).toEqual([["/docs/notes.md", "# Notes\n\nMore"]]);
+    expect(writes(requests)).toEqual([["/docs/notes.md", "# Notes\n\nMore", "utf-8"]]);
     document.moved("/docs/ideas.md");
     await vi.advanceTimersByTimeAsync(autosaveDelay * 2);
     expect(writes(requests)).toEqual([
-      ["/docs/notes.md", "# Notes\n\nMore"],
-      ["/docs/ideas.md", "# Notes\n\nMore"],
+      ["/docs/notes.md", "# Notes\n\nMore", "utf-8"],
+      ["/docs/ideas.md", "# Notes\n\nMore", "utf-8"],
     ]);
     expect(document.isEdited).toBe(false);
   });
@@ -306,5 +306,90 @@ describe("LaudaDocument and the Trash (TRASH-01)", () => {
     expect(document.isInTrash).toBe(false);
     expect(document.isEdited).toBe(true);
     expect(document.text).toBe("# Notes\n\nMore");
+  });
+});
+
+describe("LaudaDocument and its file's encoding (ENCODING-01)", () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  function documentIn(encoding: TextEncoding | null) {
+    const { context, requests } = fakeContext({ "doc:write": () => ({ ok: true }) });
+    const document = new LaudaDocument(context, {
+      filePath: "/docs/notes.md",
+      text: "# Notes\n",
+      title: "notes.md",
+      encoding,
+    });
+    return { document, requests };
+  }
+
+  it("ENCODING-01.2 writes the file back in the encoding it came in", async () => {
+    const { document, requests } = documentIn("utf-16le");
+    document.edit("# Notes x\n");
+    expect(await document.save()).toBe(true);
+    expect(writes(requests)).toEqual([["/docs/notes.md", "# Notes x\n", "utf-16le"]]);
+  });
+
+  it("ENCODING-01.6 a file the app isn't sure how to read takes no edits and is never written", async () => {
+    const { document, requests } = documentIn(null);
+    expect(document.isReadOnly).toBe(true);
+    document.edit("# Notes x\n");
+    expect(document.text).toBe("# Notes\n");
+    expect(document.isEdited).toBe(false);
+    expect(await document.save()).toBe(false);
+    await vi.advanceTimersByTimeAsync(autosaveDelay * 2);
+    // Closing, quitting and leaving the window write through autosave, which
+    // has nothing to write and nothing to ask.
+    expect(await document.autosave("unasked")).toBe(true);
+    expect(await document.autosave()).toBe(true);
+    expect(writes(requests)).toEqual([]);
+  });
+
+  it("ENCODING-01.6 put back from the Trash, it is still read-only", () => {
+    const { document } = documentIn(null);
+    document.trashed();
+    document.putBack();
+    expect(document.isReadOnly).toBe(true);
+    expect(document.isLocked).toBe(true);
+  });
+
+  /// Converted in another editor to an encoding the app is sure of, and read
+  /// again, it takes edits; written in one it isn't, no longer.
+  it("ENCODING-01.1 ENCODING-01.3 read again, it takes the encoding the file has now", async () => {
+    const { document, requests } = documentIn(null);
+    document.replaceText({ text: "# Notes\n", encoding: "utf-8" });
+    expect(document.isReadOnly).toBe(false);
+    document.edit("# Notes x\n");
+    expect(await document.save()).toBe(true);
+    expect(writes(requests)).toEqual([["/docs/notes.md", "# Notes x\n", "utf-8"]]);
+    document.replaceText({ text: "# Notes y\n", encoding: null });
+    expect(document.isReadOnly).toBe(true);
+    expect(document.holds({ text: "# Notes y\n", encoding: null })).toBe(true);
+    expect(document.holds({ text: "# Notes y\n", encoding: "utf-8" })).toBe(false);
+  });
+
+  it("ENCODING-01.10 a document without a file is saved as UTF-8, whatever file it once had", async () => {
+    const { context, requests } = fakeContext({
+      "doc:save-as": () => "/docs/copy.md",
+      "doc:write": () => ({ ok: true }),
+    });
+    const document = new LaudaDocument(context, {
+      filePath: "/docs/notes.md",
+      text: "# Notes\n",
+      title: "notes.md",
+      encoding: "utf-16be",
+    });
+    document.edit("# Notes x\n");
+    document.trashed();
+    document.becomeUntitled("Untitled");
+    expect(await document.save()).toBe(true);
+    document.edit("# Notes xy\n");
+    expect(await document.save()).toBe(true);
+    expect(writes(requests)).toEqual([["/docs/copy.md", "# Notes xy\n", "utf-8"]]);
   });
 });

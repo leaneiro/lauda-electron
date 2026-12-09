@@ -1,5 +1,5 @@
 import { afterDeletedFromTrash, afterPutBack } from "../shared/document";
-import type { MenuCommand, OpenDocument, SessionContents } from "../shared/ipc";
+import type { FileText, MenuCommand, OpenDocument, SessionContents } from "../shared/ipc";
 import { modeChangeMs } from "../shared/layout";
 import { nextPreviewWidthLevel, previewWidthShowing, type Settings, type ViewMode } from "../shared/settings";
 import { TabList } from "../shared/tab-list";
@@ -61,7 +61,7 @@ export class Workspace {
   private readonly views = new Map<string, DocumentView>();
   /// Documents whose file another app changed while they had changes of
   /// their own, with what the file holds now, while the reader chooses.
-  private readonly conflicts = new Map<LaudaDocument, string>();
+  private readonly conflicts = new Map<LaudaDocument, FileText>();
   private readonly listeners = new Set<Listener>();
   private readonly container: HTMLElement;
   private sessionTimer: number | undefined;
@@ -108,6 +108,7 @@ export class Workspace {
       text: request.text,
       title: request.title ?? this.nextUntitledTitle(),
       edited: request.edited,
+      encoding: request.encoding,
     });
     this.add(document);
   }
@@ -141,7 +142,12 @@ export class Workspace {
     this.container.append(view.element);
     document.onChange(() => this.notifyChanged());
     if (document.filePath) {
-      void this.context.lauda.invoke("doc:watch", document.filePath, document.savedText ?? document.text);
+      void this.context.lauda.invoke(
+        "doc:watch",
+        document.filePath,
+        document.savedText ?? document.text,
+        document.encoding,
+      );
     }
     this.tabsChanged();
     this.showSelected();
@@ -369,7 +375,7 @@ export class Workspace {
         if (!to) return;
         void this.context.lauda.invoke("doc:unwatch", from);
         document.moved(to);
-        void this.context.lauda.invoke("doc:watch", to, document.savedText ?? document.text);
+        void this.context.lauda.invoke("doc:watch", to, document.savedText ?? document.text, document.encoding);
         view.fileMoved();
         return;
       }
@@ -389,27 +395,29 @@ export class Workspace {
   /// Another app changed an open file. The tab shows the new text, unless
   /// the reader has changes of their own waiting to be written: then, as
   /// NSDocument does, they choose which to keep, and nothing is written
-  /// over the file until they have.
-  async fileChangedOnDisk(filePath: string, text: string): Promise<void> {
+  /// over the file until they have. The text shown takes its encoding with
+  /// it: written anew in one the app is sure of, a read-only file takes
+  /// edits, and the other way round (ENCODING-01.1, ENCODING-01.3).
+  async fileChangedOnDisk(filePath: string, file: FileText): Promise<void> {
     const document = this.documents.find((d) => d.filePath === filePath);
-    if (!document || document.text === text) return;
+    if (!document || document.holds(file)) return;
     if (this.conflicts.has(document)) {
       // Changed again while the question is up: the answer is about this.
-      this.conflicts.set(document, text);
+      this.conflicts.set(document, file);
       return;
     }
     if (!document.isEdited) {
-      this.views.get(document.id)?.replaceText(text, true);
+      this.views.get(document.id)?.replaceText(file);
       return;
     }
-    this.conflicts.set(document, text);
+    this.conflicts.set(document, file);
     document.holdWrites();
     this.select(document);
     const answer = await this.context.lauda.invoke("doc:ask-changed-elsewhere", document.title);
-    const onDisk = this.conflicts.get(document) ?? text;
+    const onDisk = this.conflicts.get(document) ?? file;
     this.conflicts.delete(document);
     document.releaseWrites();
-    if (answer === "revert") this.views.get(document.id)?.replaceText(onDisk, true);
+    if (answer === "revert") this.views.get(document.id)?.replaceText(onDisk);
     else await document.autosave();
   }
 
@@ -423,14 +431,16 @@ export class Workspace {
   /// edit kept is saved when the file is as the document last knew it,
   /// and asked about when the file changed too. Until the answer nothing
   /// is written, and another change meanwhile is what "Use the File" takes.
-  async filePutBack(filePath: string, text: string): Promise<void> {
+  async filePutBack(filePath: string, file: FileText): Promise<void> {
     const document = this.documents.find((d) => d.filePath === filePath);
     if (!document) return;
     document.putBack();
     const view = this.views.get(document.id);
-    const next = afterPutBack(document, text);
+    const next = afterPutBack(document, file.text);
     if (next === "read") {
-      if (document.text !== text) view?.replaceText(text, true);
+      // A file read-only for its encoding stays so, unless it is written in
+      // one the app is sure of now (ENCODING-01.6).
+      if (!document.holds(file)) view?.replaceText(file);
       return;
     }
     if (next === "save") {
@@ -438,19 +448,19 @@ export class Workspace {
       return;
     }
     if (this.conflicts.has(document)) {
-      this.conflicts.set(document, text);
+      this.conflicts.set(document, file);
       return;
     }
-    this.conflicts.set(document, text);
+    this.conflicts.set(document, file);
     document.holdWrites();
     this.select(document);
     const answer = await this.context.lauda.invoke("doc:ask-changed-in-trash", document.title);
-    const onDisk = this.conflicts.get(document) ?? text;
+    const onDisk = this.conflicts.get(document) ?? file;
     this.conflicts.delete(document);
     document.releaseWrites();
     // Thrown away again before the answer: the edit stays kept.
     if (document.isInTrash || document.filePath !== filePath) return;
-    if (answer === "useFile") view?.replaceText(onDisk, true);
+    if (answer === "useFile") view?.replaceText(onDisk);
     else await document.autosave();
   }
 

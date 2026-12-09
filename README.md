@@ -37,7 +37,9 @@ the same cases.
   **Find and Replace** (Ctrl+H).
 - **Export** as standalone HTML or paginated PDF.
 - **Documents**: autosave, Duplicate, Rename, Move To, recent files, and
-  files changed by other programs reloaded.
+  files changed by other programs reloaded. A file in UTF-16 or with a byte
+  order mark is saved as it came, and one whose encoding Lauda can't be sure
+  of opens read-only, to be duplicated and edited as a copy.
 - **Settings**: appearance (automatic, light or dark), editor and preview
   fonts and sizes, preview line height, strict line breaks.
 - **Languages**: English and Brazilian Portuguese, reviewed; German,

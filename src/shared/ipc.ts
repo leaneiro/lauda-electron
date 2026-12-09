@@ -23,7 +23,7 @@ export interface Requests {
   "window:close": { args: []; result: void };
   "doc:register-folder": { args: [documentId: string, filePath: string | null]; result: string };
   "doc:forget-folder": { args: [documentId: string]; result: void };
-  "doc:write": { args: [filePath: string, text: string]; result: WriteResult };
+  "doc:write": { args: [filePath: string, text: string, encoding: TextEncoding]; result: WriteResult };
   "doc:save-as": { args: [request: SaveAsRequest]; result: string | null };
   "doc:rename": { args: [filePath: string]; result: string | null };
   "doc:move": { args: [filePath: string]; result: string | null };
@@ -41,7 +41,7 @@ export interface Requests {
   /// edit kept: which text to keep.
   "doc:ask-changed-in-trash": { args: [title: string]; result: "keep" | "useFile" };
   /// Watches a document's file, from the text the window holds of it.
-  "doc:watch": { args: [filePath: string, text: string]; result: void };
+  "doc:watch": { args: [filePath: string, text: string, encoding: TextEncoding | null]; result: void };
   "doc:unwatch": { args: [filePath: string]; result: void };
   "doc:show-error": { args: [message: string, detail: string]; result: void };
   "session:store": { args: [session: SessionContents]; result: void };
@@ -65,12 +65,12 @@ export interface Events {
   /// in the session for the next launch.
   "workspace:close-everything": Record<string, never>;
   "settings:changed": Settings;
-  "doc:changed-on-disk": { filePath: string; text: string };
+  "doc:changed-on-disk": { filePath: string } & FileText;
   /// The file of an open document went to the Trash. The document keeps
   /// the path it had: that is where the file comes back to.
   "doc:trashed": { filePath: string };
   /// It is back where it was, holding this text.
-  "doc:put-back": { filePath: string; text: string };
+  "doc:put-back": { filePath: string } & FileText;
   /// It left the Trash without coming back: there is no file any more.
   "doc:gone-from-trash": { filePath: string };
   /// Another program renamed the file in its folder: the document follows.
@@ -94,11 +94,27 @@ export interface InitialState {
   windowControlsWidth: number;
 }
 
+/// How a document's text goes back to its file, as it came (features/F03,
+/// ENCODING-01.2): UTF-8 with or without its byte order mark, or UTF-16
+/// either way round, with its mark.
+export type TextEncoding = "utf-8" | "utf-8-bom" | "utf-16le" | "utf-16be";
+
+/// What a file holds, as the app reads it: the text, and the encoding it
+/// goes back in. None when the app isn't sure how the file was written: it
+/// is read-only then, and never written (ENCODING-01.3, ENCODING-01.6).
+export interface FileText {
+  text: string;
+  encoding: TextEncoding | null;
+}
+
 /// A document the window should show as a tab, selecting it if it is
 /// already open.
 export interface OpenDocument {
   filePath: string | null;
   text: string;
+  /// A file's encoding, as in FileText: null opens it read-only. Left out
+  /// for a document without a file, which is saved in UTF-8.
+  encoding?: TextEncoding | null;
   /// For a document without a file: the welcome guide or a duplicate.
   title?: string;
   /// Marks the text as the reader's own change, as a duplicate's is.

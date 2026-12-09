@@ -2,7 +2,7 @@ import { lstatSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync,
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { decodeText, retryingTransientErrors, writeAtomically } from "../../src/main/files";
+import { retryingTransientErrors, writeAtomically } from "../../src/main/files";
 
 const folders: string[] = [];
 function folder(): string {
@@ -104,12 +104,5 @@ describe("a file another program holds for a moment", () => {
       ),
     ).rejects.toThrow("ENOSPC");
     expect(attempts).toBe(1);
-  });
-});
-
-describe("reading a document", () => {
-  it("drops a byte order mark and falls back to Latin-1", () => {
-    expect(decodeText(new Uint8Array([0xef, 0xbb, 0xbf, 0x61]))).toBe("a");
-    expect(decodeText(new Uint8Array([0x63, 0x61, 0x66, 0xe9]))).toBe("café");
   });
 });

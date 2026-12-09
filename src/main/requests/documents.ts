@@ -4,7 +4,7 @@ import { app, type BrowserWindow, dialog, type IpcMainInvokeEvent, shell } from 
 import type { Strings } from "../../shared/i18n";
 import { isImagePath } from "../../shared/markdown/content-policy";
 import { askWhereToSave, messageOf, showError, showMessage, showWarning } from "../dialogs";
-import { type DocumentWatcher, writeAtomically } from "../files";
+import { type DocumentWatcher, encodeText, writeAtomically } from "../files";
 import type { GrantedFiles } from "../granted-files";
 import { freePathIn, importImages, savePastedImage } from "../images";
 import { forgetDocumentFolder, registerDocumentFolder } from "../protocols";
@@ -44,7 +44,9 @@ export function registerDocumentRequests({
     registerDocumentFolder(documentId, granted.has(filePath) ? dirname(filePath) : null),
   );
   handle("doc:forget-folder", (_event, documentId) => forgetDocumentFolder(documentId));
-  handle("doc:write", async (_event, filePath, text) => {
+  // In the encoding the file came in (features/F03, ENCODING-01.2). A file
+  // the app isn't sure how to read has none, and is never written.
+  handle("doc:write", async (_event, filePath, text, encoding) => {
     // Renamed or moved before the window heard (a write already on its way
     // under the old name): the document follows the new name, and the old
     // one is not to be made again.
@@ -56,8 +58,8 @@ export function registerDocumentRequests({
     // Renamed by another program while that was asked.
     if (!granted.has(filePath)) return withheld;
     try {
-      await writeAtomically(filePath, text);
-      await watcher.noteWritten(filePath, text);
+      await writeAtomically(filePath, encodeText(text, encoding));
+      await watcher.noteWritten(filePath, { text, encoding });
       return { ok: true };
     } catch (error) {
       return { ok: false, error: messageOf(error) };
@@ -74,13 +76,16 @@ export function registerDocumentRequests({
       strings,
     );
     if (!filePath) return null;
+    // A new file is UTF-8 with no byte order mark (ENCODING-01.10), which the
+    // window's document goes on writing it in.
+    const written = { text: request.text, encoding: "utf-8" } as const;
     try {
-      await writeAtomically(filePath, request.text);
+      await writeAtomically(filePath, encodeText(written.text, written.encoding));
       recentFiles.note(filePath);
       granted.grant(filePath);
       // From now on a document with a file, watched as an opened one is.
-      watcher.watch(filePath, request.text);
-      await watcher.noteWritten(filePath, request.text);
+      watcher.watch(filePath, written);
+      await watcher.noteWritten(filePath, written);
       return filePath;
     } catch (error) {
       await showError(window, strings.t("Couldn't save “%@”", basename(filePath)), error, strings);
@@ -200,8 +205,8 @@ export function registerDocumentRequests({
     });
     return result.response === 1 ? "useFile" : "keep";
   });
-  handle("doc:watch", (_event, filePath, text) => {
-    if (granted.has(filePath)) watcher.watch(filePath, text);
+  handle("doc:watch", (_event, filePath, text, encoding) => {
+    if (granted.has(filePath)) watcher.watch(filePath, { text, encoding });
   });
   handle("doc:unwatch", (_event, filePath) => watcher.unwatch(filePath));
   handle("doc:show-error", async (event, message, detail) => {

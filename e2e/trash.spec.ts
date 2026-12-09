@@ -347,7 +347,7 @@ test("TRASH-01.2 the notice cannot be dismissed by a click, Esc or a tab switch"
   // On the veil over the text, and on the card's title, away from its Show in Trash.
   await notice(scene.window).click({ position: { x: 5, y: 5 } });
   await expect(notice(scene.window)).toBeVisible();
-  await notice(scene.window).locator(".trash-title").click();
+  await notice(scene.window).locator(".notice-title").click();
   await expect(notice(scene.window)).toBeVisible();
   await scene.window.keyboard.press("Escape");
   await expect(notice(scene.window)).toBeVisible();
@@ -462,6 +462,7 @@ test("TRASH-01.8 a write still on its way under the name the file left is held b
           "doc:write",
           path,
           "late",
+          "utf-8",
         ),
       path,
     );

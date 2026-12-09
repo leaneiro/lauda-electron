@@ -85,7 +85,7 @@ Each sentence is a rule in `.dependency-cruiser.cjs`, and
   changes them with `settings:set` and hears `settings:changed`. The rest
   the app keeps between launches (where the window was, the open tabs,
   the recent files) is a `JSONFile` in the same data folder, read as
-  defensively.
+  defensively, a byte order mark another program left included.
 - **Window and main process**: a request or an event in
   `src/shared/ipc.ts`, answered through `handle` in
   `src/main/requests/handle.ts`, which refuses any page but the app's
@@ -93,7 +93,11 @@ Each sentence is a rule in `.dependency-cruiser.cjs`, and
 - **Window, worker and preview**: the messages of `worker-protocol.ts` and
   `preview-protocol.ts`.
 - **Files**: read with `readText` and written with `writeAtomically`, both
-  in `src/main/files.ts`, for documents and exports alike.
+  in `src/main/files.ts`, for documents and exports alike. A document goes
+  back in the encoding `readText` found it in (`encodeText`): UTF-8, with
+  or without a byte order mark, or UTF-16 with one. A file the app isn't
+  sure how to read has no encoding, and is shown read-only and never
+  written.
 - **Errors**: the reader sees a message box from `src/main/dialogs.ts`
   (`showError`, `showWarning`), which the window asks for with
   `doc:show-error`. The log gets one line from `logFailure`
@@ -140,6 +144,13 @@ Each sentence is a rule in `.dependency-cruiser.cjs`, and
   file requests only about files it handed the window: opened, saved as,
   renamed or moved (`GrantedFiles`). A new request that takes a path
   checks it the same way.
+- A document's text travels with the encoding it goes back in
+  (`FileText`): from the main process when the file opens, when another
+  program changes it and when it comes back from the Trash, and to it with
+  each `doc:write`, which checks it is one the app writes. The window's
+  document says which encoding each write is in, and the watcher keeps the
+  last it saw only to tell a change of encoding alone. With none, the
+  window locks the document as it does one in the Trash.
 - The main process follows each open document's file (`DocumentWatcher`
   in `files.ts`): another program's change, a rename in its folder, and
   the way to the Trash and back, told by which file it is (`trash.ts`),

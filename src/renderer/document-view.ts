@@ -1,5 +1,5 @@
 import { boldMarker, italicMarker, strikethroughMarker, underlineTags } from "../shared/editing";
-import type { MenuCommand } from "../shared/ipc";
+import type { FileText, MenuCommand } from "../shared/ipc";
 import { clampSplit, isSmoothModeChange, modeChangeMs } from "../shared/layout";
 import { movesEditor, movesPreview } from "../shared/scroll-link";
 import { cssEditorFontFamily, cssFontFamily, type Settings, type ViewMode } from "../shared/settings";
@@ -55,11 +55,14 @@ export class DocumentView {
   private awayTimer: number | undefined;
   private readonly resizeObserver: ResizeObserver;
   private readonly unsubscribe: () => void;
-  /// Over the panes while the document's file is in the Trash
-  /// (TrashNotice.swift): the text faded behind, and a card saying why it
-  /// takes no edits.
+  /// Over the panes while the document's file is in the Trash.
   private readonly trashNotice: HTMLElement;
-  private showsTrash = false;
+  /// Over the panes while the app isn't sure how the file was written
+  /// (features/F03, ENCODING-01.3): the Trash's, with other words and no
+  /// button.
+  private readonly encodingNotice: HTMLElement;
+  /// The notice showing, if any. While there is one the text takes no edits.
+  private notice: HTMLElement | null = null;
 
   constructor(
     private readonly context: WindowContext,
@@ -86,6 +89,12 @@ export class DocumentView {
     lightGlass(this.divider);
     this.panes.append(this.editorPane, this.divider, this.previewPane);
     this.trashNotice = this.makeTrashNotice();
+    this.encodingNotice = this.makeNotice(
+      "encoding-notice",
+      icons.lock,
+      context.t("This file opens read-only"),
+      context.t("Lauda isn't sure of the text encoding. Duplicate the file to edit a copy."),
+    );
     this.element.append(this.panes);
 
     this.editor = new Editor(context, this.editorPane, document, {
@@ -116,9 +125,11 @@ export class DocumentView {
     this.resizeObserver.observe(this.panes);
     this.unsubscribe = document.onChange(() => {
       this.preview.setMarkdown(document.text, workspace.settings.strictLineBreaks);
-      if (document.isInTrash !== this.showsTrash) this.showTrash(document.isInTrash);
+      this.followNotice();
     });
     this.preview.setMarkdown(document.text, workspace.settings.strictLineBreaks);
+    // A file the app isn't sure how to read is read-only from the start.
+    this.followNotice();
   }
 
   setVisible(visible: boolean): void {
@@ -133,9 +144,9 @@ export class DocumentView {
   }
 
   /// Gives the keyboard to the pane that types or scrolls in this mode;
-  /// to none while the file is in the Trash.
+  /// to none while a notice is over them.
   focus(): void {
-    if (this.showsTrash) return;
+    if (this.notice) return;
     if (this.mode === "previewOnly") this.preview.focus();
     else this.editor.focus();
   }
@@ -160,11 +171,12 @@ export class DocumentView {
     this.panes.dataset.mode = mode;
     window.clearTimeout(this.awayTimer);
     const settle = () => {
-      this.editorPane.inert = mode === "previewOnly" || this.showsTrash;
-      this.previewPane.inert = mode === "editorOnly" || this.showsTrash;
+      const locked = this.notice !== null;
+      this.editorPane.inert = mode === "previewOnly" || locked;
+      this.previewPane.inert = mode === "editorOnly" || locked;
       // Out of view at the window's edge, the divider would still take the
       // pointer and the keyboard, its chain with it.
-      this.divider.inert = mode !== "split" || this.showsTrash;
+      this.divider.inert = mode !== "split" || locked;
       this.editor.restoreScroll();
       this.preview.realign();
     };
@@ -278,10 +290,11 @@ export class DocumentView {
     this.layOut(settings.splitFraction);
   }
 
-  /// Text from outside the editor: a revert or another program's change.
-  replaceText(text: string, saved = false): void {
-    this.editor.replaceText(text);
-    this.document.replaceText(text, saved);
+  /// The file's text, read again: a revert, another program's change, the
+  /// file back from the Trash.
+  replaceText(file: FileText): void {
+    this.editor.replaceText(file.text);
+    this.document.replaceText(file);
   }
 
   fileMoved(): void {
@@ -290,7 +303,7 @@ export class DocumentView {
 
   perform(command: PaneCommand): void {
     // Find would open under the notice, and the formatting would edit.
-    if (this.showsTrash) return;
+    if (this.notice) return;
     switch (command.name) {
       case "find":
         this.find.open();
@@ -322,38 +335,56 @@ export class DocumentView {
     }
   }
 
-  // MARK: - The Trash
+  // MARK: - Notices
 
-  private makeTrashNotice(): HTMLElement {
-    const { t } = this.context;
-    const notice = element("div", "trash-notice");
+  /// A notice over the panes (TrashNotice.swift): the text faded behind,
+  /// and a card saying why it takes no edits, and what to do about it.
+  private makeNotice(name: string, symbol: string, title: string, detail: string, button?: HTMLElement): HTMLElement {
+    const notice = element("div", `notice ${name}`);
     notice.hidden = true;
-    const card = element("div", "trash-card glass still");
-    const symbol = element("span", "trash-symbol");
-    symbol.innerHTML = icons.trash;
-    const button = element("button", "trash-show", t("Show in Trash"));
-    button.type = "button";
-    button.addEventListener("click", () => {
-      if (this.document.filePath) void this.context.lauda.invoke("doc:show-in-trash", this.document.filePath);
-    });
-    card.append(
-      symbol,
-      element("h2", "trash-title", t("This file is in the Trash")),
-      element("p", "trash-detail", t("Put it back to keep editing.")),
-      button,
-    );
+    const card = element("div", "notice-card glass still");
+    const drawn = element("span", "notice-symbol");
+    drawn.innerHTML = symbol;
+    card.append(drawn, element("h2", "notice-title", title), element("p", "notice-detail", detail));
+    if (button) card.append(button);
     notice.append(card);
     this.panes.append(notice);
     return notice;
   }
 
-  /// The file went to the Trash, or came back. Going, the panes give up the
-  /// keyboard and take no clicks, an open find bar closes (its matches
-  /// would sit under the notice), and the editor takes no edits.
-  private showTrash(inTrash: boolean): void {
-    this.showsTrash = inTrash;
-    this.trashNotice.hidden = !inTrash;
-    if (inTrash) {
+  private makeTrashNotice(): HTMLElement {
+    const { t } = this.context;
+    const button = element("button", "trash-show", t("Show in Trash"));
+    button.type = "button";
+    button.addEventListener("click", () => {
+      if (this.document.filePath) void this.context.lauda.invoke("doc:show-in-trash", this.document.filePath);
+    });
+    return this.makeNotice(
+      "trash-notice",
+      icons.trash,
+      t("This file is in the Trash"),
+      t("Put it back to keep editing."),
+      button,
+    );
+  }
+
+  /// The notice the document calls for: the Trash's while its file is
+  /// there, whatever its encoding, and the encoding's once it is back
+  /// (TRASH-01.1, ENCODING-01.3, ENCODING-01.6).
+  private followNotice(): void {
+    const { isInTrash, isReadOnly } = this.document;
+    const notice = isInTrash ? this.trashNotice : isReadOnly ? this.encodingNotice : null;
+    if (notice !== this.notice) this.showNotice(notice);
+  }
+
+  /// A notice comes, goes or gives way to the other. With one, the panes
+  /// give up the keyboard and take no clicks, an open find bar closes (its
+  /// matches would sit under the notice), and the editor takes no edits.
+  private showNotice(notice: HTMLElement | null): void {
+    this.notice = notice;
+    this.trashNotice.hidden = notice !== this.trashNotice;
+    this.encodingNotice.hidden = notice !== this.encodingNotice;
+    if (notice) {
       const hadKeyboard = this.panes.contains(window.document.activeElement);
       this.find.close();
       this.findBar.element.inert = true;
@@ -364,7 +395,7 @@ export class DocumentView {
       this.editor.setLocked(false);
     }
     this.setViewMode(this.mode, false);
-    if (!inTrash && !this.element.hidden) this.focus();
+    if (!notice && !this.element.hidden) this.focus();
   }
 
   destroy(): void {

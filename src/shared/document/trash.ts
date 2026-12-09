@@ -1,4 +1,4 @@
-import type { Platform } from "../ipc";
+import type { FileText, Platform, TextEncoding } from "../ipc";
 
 /// Where files go on their way out, on each system, and what a document
 /// does when its file goes there, comes back or is gone for good (as the
@@ -83,10 +83,16 @@ export function trashPlacesFor(filePath: string, surroundings: TrashSurroundings
 /// A file out of the Trash again. With nothing unsaved the document reads
 /// it, since it may have changed there. Edits kept out of the Trash are
 /// saved now when the file is as the document last knew it, and when both
-/// changed only the reader knows which text to keep.
-export function afterPutBack(document: { isEdited: boolean; savedText: string | null }, fileText: string) {
+/// changed only the reader knows which text to keep. The same text in
+/// another encoding is a change too: written over unasked, a file the app
+/// isn't sure how to read would be (features/F03, ENCODING-01).
+export function afterPutBack(
+  document: { isEdited: boolean; savedText: string | null; encoding: TextEncoding | null },
+  file: FileText,
+) {
   if (!document.isEdited) return "read" as const;
-  return fileText === document.savedText ? ("save" as const) : ("ask" as const);
+  const isAsKnown = file.text === document.savedText && file.encoding === document.encoding;
+  return isAsKnown ? ("save" as const) : ("ask" as const);
 }
 
 /// A file deleted from the Trash leaves nothing to put back: a document

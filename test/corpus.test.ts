@@ -28,11 +28,6 @@ const { RecentFiles, SettingsStore, readSession, readWindowState } = await impor
 /// a known bug, by the task that settles it. Their golden waits for it, and
 /// meanwhile they only have to go through without an error.
 const pending: Record<string, string> = {
-  "encodings/utf-16le-bom.md": "T3.1, reading a file in UTF-16 by its byte order mark",
-  "encodings/utf-16be-bom.md": "T3.1, reading a file in UTF-16 by its byte order mark",
-  "data-folder/settings.bom.json": "T3.1, reading the data folder's files with a byte order mark",
-  "encodings/windows-1252.md": "T3.2, decoding what isn't UTF-8 as Windows-1252",
-  "encodings/utf-8-bad-byte.md": "T3.2, a UTF-8 file with one stray byte",
   "markdown/front-matter.md": "T3.3, YAML front matter in the outline and the preview",
   "markdown/lone-cr.md": "T3.4, lines ended by a lone carriage return",
   "markdown/ordered-list-from-zero.md": "T3.5, a numbered list that starts at 0",
@@ -85,10 +80,9 @@ function readingTimeOf(words: number): string {
   return time.kind === "lessThanOneMinute" ? "less than a minute" : `${time.minutes} min`;
 }
 
-/// A document as the app shows it: read from the disk, then rendered and
+/// A document as the app shows it, once read from the disk: rendered and
 /// counted by the worker, outlined and highlighted by the window.
-function describeDocument(bytes: Uint8Array): string {
-  const text = decodeText(bytes);
+function describeDocument(text: string): string {
   const { html, anchorLines, lineCount } = renderWithLines(text);
   const words = wordCount(text);
   return [
@@ -111,9 +105,19 @@ function describeDocument(bytes: Uint8Array): string {
   ].join("\n");
 }
 
-/// A document in another encoding: the text it is read as, then the document.
+/// A document in another encoding: what it goes back to the disk as, the
+/// text it is read as, then the document (features/F03, ENCODING-01).
 function describeEncoded(bytes: Uint8Array): string {
-  return ["== read as", visible(decodeText(bytes)), "", describeDocument(bytes)].join("\n");
+  const { text, encoding } = decodeText(bytes);
+  return [
+    "== written back as",
+    encoding ?? "nothing, read-only",
+    "",
+    "== read as",
+    visible(text),
+    "",
+    describeDocument(text),
+  ].join("\n");
 }
 
 /// A file of the data folder ("settings.bom.json" stands for settings.json),
@@ -141,7 +145,7 @@ function describeDataFile(name: string, bytes: Uint8Array): string {
 }
 
 const readers: Record<string, (name: string, bytes: Uint8Array) => string> = {
-  markdown: (_name, bytes) => describeDocument(bytes),
+  markdown: (_name, bytes) => describeDocument(decodeText(bytes).text),
   encodings: (_name, bytes) => describeEncoded(bytes),
   "data-folder": describeDataFile,
 };
@@ -164,6 +168,13 @@ for (const [folder, read] of Object.entries(readers)) {
     });
   }
 }
+
+/// Real documents open editable, to be written back as they came (ENCODING-01.1).
+it("every Markdown document is read for sure", () => {
+  for (const name of readdirSync(join(corpus, "markdown")).filter((file) => !file.endsWith(".golden"))) {
+    expect(decodeText(readFileSync(join(corpus, "markdown", name))).encoding, name).toBe("utf-8");
+  }
+});
 
 it("every pending input is in the corpus", () => {
   for (const input of Object.keys(pending)) expect(readFileSync(join(corpus, input)).length).toBeGreaterThan(0);

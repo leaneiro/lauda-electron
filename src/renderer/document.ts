@@ -1,3 +1,4 @@
+import type { FileText, TextEncoding } from "../shared/ipc";
 import type { WindowContext } from "./context";
 import { type ScrollSync, startingScroll } from "./scroll-sync";
 
@@ -18,6 +19,11 @@ export class LaudaDocument {
   /// that was: what the status bar reads to say "Saved".
   savedText: string | null;
   savedDate: Date | null = null;
+  /// How the text goes back to its file, as it came (features/F03,
+  /// ENCODING-01.2), or null when the app isn't sure how the file was
+  /// written: the document is read-only then, and nothing is ever written to
+  /// its file (ENCODING-01.3, ENCODING-01.6).
+  encoding: TextEncoding | null;
   /// A document without a file compares with the text it was made with (the
   /// welcome guide's), so opening and closing it asks nothing; one made as
   /// the reader's own change, a duplicate, is edited from the start.
@@ -57,10 +63,17 @@ export class LaudaDocument {
 
   constructor(
     private readonly context: WindowContext,
-    options: { filePath: string | null; text: string; title: string; edited?: boolean },
+    options: {
+      filePath: string | null;
+      text: string;
+      title: string;
+      edited?: boolean;
+      encoding: TextEncoding | null;
+    },
   ) {
     this.filePath = options.filePath;
     this.text = options.text;
+    this.encoding = options.encoding;
     this.savedText = options.filePath ? options.text : null;
     this.baseline = options.text;
     this.startsEdited = options.edited ?? false;
@@ -70,6 +83,21 @@ export class LaudaDocument {
   get title(): string {
     if (!this.filePath) return this.untitledTitle;
     return this.filePath.split(/[\\/]/).pop() ?? this.filePath;
+  }
+
+  get isReadOnly(): boolean {
+    return this.encoding === null;
+  }
+
+  /// Whether the text takes no edits and nothing is written to the file: it
+  /// is in the Trash, or the app isn't sure how it was written.
+  get isLocked(): boolean {
+    return this.isInTrash || this.isReadOnly;
+  }
+
+  /// Whether the document holds this text of its file, in this encoding.
+  holds(file: FileText): boolean {
+    return this.text === file.text && this.encoding === file.encoding;
   }
 
   get folder(): string | null {
@@ -95,24 +123,25 @@ export class LaudaDocument {
 
   /// What typing does: the text changes and the autosave is scheduled.
   edit(text: string): void {
-    if (text === this.text || this.isInTrash) return;
+    if (text === this.text || this.isLocked) return;
     this.text = text;
     this.notifyChanged();
     this.scheduleAutosave();
   }
 
-  /// Text that came from outside the editor (a revert, another program).
-  replaceText(text: string, saved: boolean): void {
-    this.text = text;
-    if (saved) {
-      this.savedText = text;
-      this.savedDate = new Date();
-    }
+  /// The file's text, read again (a revert, another program's change, the
+  /// file back from the Trash), and the encoding it goes back in now: a file
+  /// another program wrote anew may take edits now, or no longer.
+  replaceText(file: FileText): void {
+    this.text = file.text;
+    this.savedText = file.text;
+    this.savedDate = new Date();
+    this.encoding = file.encoding;
     this.notifyChanged();
   }
 
   private scheduleAutosave(): void {
-    if (!this.filePath || this.writesAreHeld || this.isInTrash) return;
+    if (!this.filePath || this.writesAreHeld || this.isLocked) return;
     window.clearTimeout(this.autosaveTimer);
     this.autosaveTimer = window.setTimeout(() => void this.autosave("unasked"), autosaveDelay);
   }
@@ -125,14 +154,15 @@ export class LaudaDocument {
     if (this.writesAreHeld) return false;
     if (!this.filePath || this.text === this.savedText) return true;
     // Nothing to write into the Trash, and nothing to say about it: the
-    // notice says it, and the edit waits for the file to come back.
-    if (this.isInTrash) return true;
-    return this.write(this.filePath, reason);
+    // notice says it, and the edit waits for the file to come back. Nor
+    // over a file the app isn't sure how to read (ENCODING-01.6).
+    if (this.isInTrash || this.encoding === null) return true;
+    return this.write(this.filePath, this.encoding, reason);
   }
 
   /// ⌘S: a document with a file writes it now; a new one asks where.
   async save(): Promise<boolean> {
-    if (this.isInTrash) return false;
+    if (this.isLocked) return false;
     if (!this.filePath) return this.saveAs();
     const ok = await this.autosave();
     if (ok) {
@@ -150,6 +180,9 @@ export class LaudaDocument {
     });
     if (!path) return false;
     this.filePath = path;
+    // As the main process writes a new file (ENCODING-01.10), whatever the
+    // encoding of a file this document once had.
+    this.encoding = "utf-8";
     this.savedText = this.text;
     this.savedDate = new Date();
     this.notifyChanged();
@@ -158,11 +191,11 @@ export class LaudaDocument {
 
   /// Writes one text at a time, taken once, so an edit arriving mid-write
   /// isn't recorded as saved.
-  private write(filePath: string, reason: "asked" | "unasked"): Promise<boolean> {
+  private write(filePath: string, encoding: TextEncoding, reason: "asked" | "unasked"): Promise<boolean> {
     const written = this.text;
     const result = this.writing.then(async () => {
       const { lauda, t } = this.context;
-      const outcome = await lauda.invoke("doc:write", filePath, written);
+      const outcome = await lauda.invoke("doc:write", filePath, written, encoding);
       // The file went to the Trash, or was renamed, before the news of it
       // came: no failure, and the edit stays to be written when it is back
       // or under its new name.

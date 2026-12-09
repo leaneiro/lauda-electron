@@ -16,9 +16,12 @@ class JSONFile<T> {
     return join(app.getPath("userData"), this.name);
   }
 
+  /// A file edited in another program may start with UTF-8's byte order
+  /// mark (Notepad before Windows 10 1903, PowerShell 5's Set-Content), which
+  /// JSON.parse refuses and TextDecoder drops (features/F03, ENCODING-01.11).
   read(): unknown {
     try {
-      return JSON.parse(readFileSync(this.path, "utf8"));
+      return JSON.parse(new TextDecoder().decode(readFileSync(this.path)));
     } catch {
       return undefined;
     }

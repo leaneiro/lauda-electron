@@ -3,6 +3,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { DocumentWatcher, writeAtomically } from "../../src/main/files";
+import type { FileText } from "../../src/shared/ipc";
+
+/// A text as an open document holds it: in UTF-8, the encoding these files are in.
+const utf8 = (text: string): FileText => ({ text, encoding: "utf-8" });
 
 /// A document's file, a folder that stands for the Trash, and everything
 /// the watcher said, in order. The file manager is played by rename and rm.
@@ -15,9 +19,9 @@ function scene() {
   const said: string[] = [];
   const watcher = new DocumentWatcher(
     {
-      changed: (_path, text) => said.push(`changed:${text}`),
+      changed: (_path, { text }) => said.push(`changed:${text}`),
       trashed: () => said.push("trashed"),
-      putBack: (_path, text) => said.push(`putBack:${text}`),
+      putBack: (_path, { text }) => said.push(`putBack:${text}`),
       goneFromTrash: () => said.push("gone"),
       renamed: (_from, to) => said.push(`renamed:${to.split(/[\\/]/).pop()}`),
     },
@@ -50,7 +54,7 @@ const quiet = () => new Promise((done) => setTimeout(done, 700));
 async function watching(): Promise<ReturnType<typeof scene>> {
   const made = scene();
   // From the text the window holds, as an opened document is watched.
-  made.watcher.watch(made.file, "draft");
+  made.watcher.watch(made.file, utf8("draft"));
   // The watcher asks which file this is before it can follow it anywhere.
   await new Promise((done) => setTimeout(done, 100));
   return made;
@@ -105,10 +109,20 @@ describe("a document's file and the Trash", () => {
     expect(await until(() => said.includes("changed:changed elsewhere"))).toBe(true);
   });
 
+  /// Converted to UTF-8 in another editor, a file read-only for its encoding
+  /// holds the same text, and can take edits now (ENCODING-01.1).
+  it("ENCODING-01.1 tells of the same text written again in another encoding", async () => {
+    const { file, said, watcher } = scene();
+    watcher.watch(file, { text: "draft", encoding: null });
+    await new Promise((done) => setTimeout(done, 100));
+    watcher.checkAll();
+    expect(await until(() => said.includes("changed:draft"))).toBe(true);
+  });
+
   it("follows the file through the app's own write, which replaces it", async () => {
     const { file, inBin, said, watcher } = await watching();
     await writeAtomically(file, "typed");
-    await watcher.noteWritten(file, "typed");
+    await watcher.noteWritten(file, utf8("typed"));
     renameSync(file, inBin);
     expect(await until(() => said.includes("trashed"))).toBe(true);
     expect(said).toEqual(["trashed"]);
@@ -145,7 +159,7 @@ describe("a document's file and the Trash", () => {
         () => ({ folders: name === "bin" ? [folder] : [], perUserParents: [] }),
       );
       scenes.push({ root, watcher, file });
-      watcher.watch(file, "old");
+      watcher.watch(file, utf8("old"));
       // Nothing is written there, even before the watcher knows which file it is.
       expect(await watcher.isInTrashNow(file)).toBe(true);
       expect(await until(() => said.includes("trashed"))).toBe(true);
@@ -164,7 +178,7 @@ describe("a document's file and the Trash", () => {
     said.length = 0;
     // The file holds a text other than the one last noted: read now, it
     // would look like another program's change.
-    await watcher.noteWritten(file, "typed");
+    await watcher.noteWritten(file, utf8("typed"));
     expect(await watcher.isInTrashNow(file)).toBe(false);
     expect(said).toEqual([]);
   });
@@ -215,7 +229,7 @@ describe("a document's file and the Trash", () => {
       {
         changed: () => said.push("changed"),
         trashed: () => said.push("trashed"),
-        putBack: (_path, text) => said.push(`putBack:${text}`),
+        putBack: (_path, { text }) => said.push(`putBack:${text}`),
         goneFromTrash: () => said.push("gone"),
         renamed: () => said.push("renamed"),
       },
@@ -269,7 +283,7 @@ describe("a document's file and the Trash", () => {
 
   it("tells a change made between the opening and the watching", async () => {
     const { file, said, watcher } = scene();
-    watcher.watch(file, "as opened");
+    watcher.watch(file, utf8("as opened"));
     await new Promise((done) => setTimeout(done, 100));
     watcher.checkAll();
     expect(await until(() => said.includes("changed:draft"))).toBe(true);
@@ -294,7 +308,7 @@ describe("a document's file and the Trash", () => {
     await until(() => said.includes("gone"));
     // Saved there again as another document (Save As), or opened afresh.
     writeFileSync(file, "new");
-    watcher.watch(file, "new");
+    watcher.watch(file, utf8("new"));
     expect(await watcher.isInTrashNow(file)).toBe(false);
   });
 });

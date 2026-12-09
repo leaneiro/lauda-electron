@@ -2,21 +2,129 @@ import { existsSync, type FSWatcher, watch } from "node:fs";
 import { readFile, realpath, rename, rm, stat, writeFile } from "node:fs/promises";
 import { basename, dirname, isAbsolute, join } from "node:path";
 import { isInsideTrash, type TrashPlaces } from "../shared/document";
+import type { FileText, TextEncoding } from "../shared/ipc";
 import { logFailure } from "./log";
 import { type FileIdentity, findIn, findInTrash, identityOf, isSameFile, trashPlacesOf } from "./trash";
 
-/// Strict UTF-8 with a Latin-1 fallback, never lossy, so a save can't
-/// silently corrupt a file that came in another encoding (as the native
-/// MarkdownDocument.decode).
-export function decodeText(data: Uint8Array): string {
+// MARK: - Encodings (features/F03, ENCODING-01)
+
+const utf8Mark = [0xef, 0xbb, 0xbf];
+const utf16LittleEndianMark = [0xff, 0xfe];
+const utf16BigEndianMark = [0xfe, 0xff];
+/// UTF-32's marks. FF FE 00 00 starts UTF-32, not UTF-16 with a NUL first.
+const utf32LittleEndianMark = [0xff, 0xfe, 0x00, 0x00];
+const utf32BigEndianMark = [0x00, 0x00, 0xfe, 0xff];
+
+/// The encodings a file tells by its byte order mark that the app writes
+/// back, with the name TextDecoder knows each by.
+const markedEncodings: { mark: number[]; encoding: TextEncoding; label: string }[] = [
+  { mark: utf8Mark, encoding: "utf-8-bom", label: "utf-8" },
+  { mark: utf16LittleEndianMark, encoding: "utf-16le", label: "utf-16le" },
+  { mark: utf16BigEndianMark, encoding: "utf-16be", label: "utf-16be" },
+];
+
+const textEncodings: readonly TextEncoding[] = ["utf-8", ...markedEncodings.map(({ encoding }) => encoding)];
+
+/// Whether a value the window sent is an encoding the app writes: a type
+/// is no check at run time.
+export function isTextEncoding(value: unknown): value is TextEncoding {
+  return textEncodings.includes(value as TextEncoding);
+}
+
+const replacementCharacter = String.fromCharCode(0xfffd);
+
+/// The web's "latin1" is Windows-1252, which is ISO 8859-1 with the curly
+/// quotes, the dashes, the ellipsis and \u20AC where ISO 8859-1 has control
+/// characters (ENCODING-01.8).
+const windows1252 = new TextDecoder("windows-1252");
+
+function startsWith(data: Uint8Array, mark: readonly number[]): boolean {
+  return data.length >= mark.length && mark.every((byte, index) => data[index] === byte);
+}
+
+/// The text, or null when the bytes aren't all of the encoding. TextDecoder
+/// drops the encoding's own byte order mark at the start.
+function decodeStrictly(data: Uint8Array, label: string): string | null {
   try {
-    return new TextDecoder("utf-8", { fatal: true }).decode(data).replace(/^\uFEFF/, "");
+    return new TextDecoder(label, { fatal: true }).decode(data);
   } catch {
-    return new TextDecoder("latin1").decode(data);
+    return null;
   }
 }
 
-export async function readText(filePath: string): Promise<string> {
+/// UTF-32, which TextDecoder doesn't read: four bytes a character, and the
+/// replacement character for four that are none, or a short end.
+function decodeUTF32(data: Uint8Array, littleEndian: boolean): string {
+  const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+  const characters: string[] = [];
+  for (let at = 0; at < data.length; at += 4) {
+    const code = at + 4 <= data.length ? view.getUint32(at, littleEndian) : -1;
+    const isCharacter = code >= 0 && code <= 0x10ffff && (code < 0xd800 || code > 0xdfff);
+    characters.push(isCharacter ? String.fromCodePoint(code) : replacementCharacter);
+  }
+  return characters.join("");
+}
+
+/// UTF-8 with some bytes that aren't: read as UTF-8, each of those bytes
+/// a replacement character, when at least one character takes more than a
+/// byte (ENCODING-01.9). With none, nothing says it is UTF-8, and it is
+/// read as Windows-1252 (ENCODING-01.8).
+function decodeUnsure(data: Uint8Array): string {
+  const asUTF8 = new TextDecoder("utf-8").decode(data);
+  for (let index = 0; index < asUTF8.length; index++) {
+    const code = asUTF8.charCodeAt(index);
+    if (code >= 0x80 && code !== 0xfffd) return asUTF8;
+  }
+  return windows1252.decode(data);
+}
+
+/// A file's text, and the encoding it goes back in when the app is sure of
+/// it: UTF-8 with no byte order mark and no zero byte, UTF-8 with its mark,
+/// UTF-16 with its mark, or nothing at all (ENCODING-01.1). Anything else is
+/// read as best it can be, to be shown read-only (ENCODING-01.3): UTF-32 as
+/// UTF-32, zero bytes with no mark (UTF-16 without one, a binary) as
+/// Windows-1252, and what was nearly UTF-8 as decodeUnsure says.
+export function decodeText(data: Uint8Array): FileText {
+  if (startsWith(data, utf32LittleEndianMark)) return unsure(decodeUTF32(data.subarray(4), true));
+  if (startsWith(data, utf32BigEndianMark)) return unsure(decodeUTF32(data.subarray(4), false));
+  for (const { mark, encoding, label } of markedEncodings) {
+    if (!startsWith(data, mark)) continue;
+    const text = decodeStrictly(data, label);
+    return text === null ? unsure(new TextDecoder(label).decode(data)) : { text, encoding };
+  }
+  if (data.includes(0)) return unsure(windows1252.decode(data));
+  const text = decodeStrictly(data, "utf-8");
+  return text === null ? unsure(decodeUnsure(data)) : { text, encoding: "utf-8" };
+}
+
+/// A text the app isn't sure of. A zero byte is no text, and shows as the
+/// replacement character, as the preview shows it anyway (CommonMark
+/// replaces it): a copy of the text then has no zero byte either, and reads
+/// back with certainty (ENCODING-01.10).
+function unsure(text: string): FileText {
+  return { text: text.replaceAll("\0", replacementCharacter), encoding: null };
+}
+
+/// The text as its file's bytes, in the encoding it came in, byte order mark
+/// and all (ENCODING-01.2): read again, they give the same text.
+export function encodeText(text: string, encoding: TextEncoding): Uint8Array {
+  switch (encoding) {
+    case "utf-8":
+      return Buffer.from(text, "utf8");
+    case "utf-8-bom":
+      return Buffer.concat([Buffer.from(utf8Mark), Buffer.from(text, "utf8")]);
+    case "utf-16le":
+      return Buffer.concat([Buffer.from(utf16LittleEndianMark), Buffer.from(text, "utf16le")]);
+    case "utf-16be":
+      return Buffer.concat([Buffer.from(utf16BigEndianMark), Buffer.from(text, "utf16le").swap16()]);
+    default:
+      // The requests check the encoding first (isTextEncoding): anything
+      // else is a bug.
+      throw new Error("Not an encoding the app writes");
+  }
+}
+
+export async function readText(filePath: string): Promise<FileText> {
   return decodeText(await readFile(filePath));
 }
 
@@ -69,12 +177,12 @@ export async function writeAtomically(filePath: string, contents: string | Uint8
 
 /// What the watcher tells of a document's file.
 export interface DocumentWatcherEvents {
-  /// Another program changed the text.
-  changed: (filePath: string, text: string) => void;
+  /// Another program changed the text, or the encoding it was written in.
+  changed: (filePath: string, file: FileText) => void;
   /// The file went to the Trash.
   trashed: (filePath: string) => void;
   /// The file is back where it was, with this text.
-  putBack: (filePath: string, text: string) => void;
+  putBack: (filePath: string, file: FileText) => void;
   /// The file left the Trash without coming back: deleted for good.
   goneFromTrash: (filePath: string) => void;
   /// Another program renamed the file in its folder. The watcher goes on
@@ -86,9 +194,9 @@ interface WatchedFile {
   folderWatcher?: FSWatcher;
   trashWatcher?: FSWatcher;
   timer?: NodeJS.Timeout;
-  /// The text the file was last known to hold: the window's when watching
+  /// What the file was last known to hold: the window's text when watching
   /// begins, and each time the app writes it or another program changes it.
-  lastWritten?: string;
+  lastWritten?: FileText;
   /// How often watching the folder failed: after the first, the next look
   /// at every file (checkAll) tries once more, then no more; the file is
   /// still looked at when the window comes forward.
@@ -115,15 +223,15 @@ export class DocumentWatcher {
     private readonly placesOf: (filePath: string) => TrashPlaces = trashPlacesOf,
   ) {}
 
-  /// The app wrote `text` to the file: the news of it is not another
+  /// The app wrote `written` to the file: the news of it is not another
   /// program's change. Noted once the write is done, never before, so a
   /// write that failed leaves the text the file really holds; the news
   /// comes a moment later (see scheduleCheck). A write replaces the file
   /// with a new one (see writeAtomically): which file it is is asked again.
-  async noteWritten(filePath: string, text: string): Promise<void> {
+  async noteWritten(filePath: string, written: FileText): Promise<void> {
     const entry = this.files.get(filePath);
     if (!entry) return;
-    entry.lastWritten = text;
+    entry.lastWritten = written;
     // Gone again already: which file it was is still the best guess.
     entry.identity = (await identityOf(filePath)) ?? entry.identity;
   }
@@ -131,7 +239,7 @@ export class DocumentWatcher {
   /// Starts watching, from the text the window was given: a change made
   /// between the opening and now is told as one. Without it (a file
   /// renamed elsewhere), from what the file holds now.
-  watch(filePath: string, knownText?: string): void {
+  watch(filePath: string, known?: FileText): void {
     this.goneForGood.delete(filePath);
     let entry = this.files.get(filePath);
     if (!entry) {
@@ -144,12 +252,12 @@ export class DocumentWatcher {
     // What the window holds is no news: without it, the first look (a
     // write that failed, the window coming forward) would take the text
     // opened for another program's change.
-    if (knownText !== undefined) {
-      watched.lastWritten ??= knownText;
+    if (known) {
+      watched.lastWritten ??= known;
     } else {
       void readText(filePath)
-        .then((text) => {
-          watched.lastWritten ??= text;
+        .then((file) => {
+          watched.lastWritten ??= file;
         })
         .catch(() => {});
     }
@@ -284,9 +392,9 @@ export class DocumentWatcher {
   private async check(filePath: string): Promise<void> {
     const entry = this.files.get(filePath);
     if (!entry) return;
-    let text: string;
+    let file: FileText;
     try {
-      text = await readText(filePath);
+      file = await readText(filePath);
     } catch {
       await this.fileIsNotThere(filePath, entry);
       return;
@@ -304,14 +412,17 @@ export class DocumentWatcher {
       entry.trashedAt = undefined;
       entry.trashWatcher?.close();
       entry.trashWatcher = undefined;
-      entry.lastWritten = text;
-      this.events.putBack(filePath, text);
+      entry.lastWritten = file;
+      this.events.putBack(filePath, file);
       return;
     }
     entry.identity = identity ?? entry.identity;
-    if (text === entry.lastWritten) return;
-    entry.lastWritten = text;
-    this.events.changed(filePath, text);
+    // The same text in another encoding is news too: written over in UTF-8,
+    // a file read-only for its encoding can take edits (ENCODING-01.1).
+    const known = entry.lastWritten;
+    if (known && file.text === known.text && file.encoding === known.encoding) return;
+    entry.lastWritten = file;
+    this.events.changed(filePath, file);
   }
 
   private async fileIsNotThere(filePath: string, entry: WatchedFile): Promise<void> {

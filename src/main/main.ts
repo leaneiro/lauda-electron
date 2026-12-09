@@ -73,9 +73,9 @@ const settingsWindow = new SettingsWindow({ title: () => strings.t("Settings"), 
 /// file (see the document requests).
 const closingQuestions = new Map<string, AbortController>();
 const watcher = new DocumentWatcher({
-  changed: (filePath, text) => send("doc:changed-on-disk", { filePath, text }),
+  changed: (filePath, file) => send("doc:changed-on-disk", { filePath, ...file }),
   trashed: (filePath) => send("doc:trashed", { filePath }),
-  putBack: (filePath, text) => send("doc:put-back", { filePath, text }),
+  putBack: (filePath, file) => send("doc:put-back", { filePath, ...file }),
   goneFromTrash: (filePath) => {
     // A question that says the file is in the Trash stops being true.
     closingQuestions.get(filePath)?.abort();
@@ -122,10 +122,10 @@ async function openFiles(paths: string[], select?: string | null): Promise<void>
   const window = documentWindow.ensure();
   for (const filePath of paths) {
     try {
-      const text = await readText(filePath);
+      const file = await readText(filePath);
       recentFiles.note(filePath);
       granted.grant(filePath);
-      withWindow(() => send("workspace:open", { filePath, text }));
+      withWindow(() => send("workspace:open", { filePath, ...file }));
     } catch (error) {
       // A file gone for good is not offered again; one on a disk that is not
       // connected stays for when it is. The menu is built again either way,
@@ -182,7 +182,12 @@ function welcomeGuideText(): string {
 /// the page has it.
 function showWelcomeGuide(delivered?: () => void): void {
   documentWindow.ensure();
-  const document: OpenDocument = { filePath: null, text: welcomeGuideText(), title: strings.t("Welcome") };
+  const document: OpenDocument = {
+    filePath: null,
+    text: welcomeGuideText(),
+    encoding: "utf-8",
+    title: strings.t("Welcome"),
+  };
   withWindow(() => {
     send("workspace:open", document);
     delivered?.();

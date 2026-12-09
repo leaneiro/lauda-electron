@@ -18,9 +18,12 @@ async function start(): Promise<void> {
   lauda.on("workspace:select", ({ filePath }) => workspace.selectFile(filePath));
   lauda.on("menu:command", (command) => void workspace.perform(command));
   lauda.on("settings:changed", (settings) => workspace.applySettings(settings));
-  lauda.on("doc:changed-on-disk", ({ filePath, text }) => void workspace.fileChangedOnDisk(filePath, text));
+  lauda.on(
+    "doc:changed-on-disk",
+    ({ filePath, text, encoding }) => void workspace.fileChangedOnDisk(filePath, { text, encoding }),
+  );
   lauda.on("doc:trashed", ({ filePath }) => workspace.fileTrashed(filePath));
-  lauda.on("doc:put-back", ({ filePath, text }) => void workspace.filePutBack(filePath, text));
+  lauda.on("doc:put-back", ({ filePath, text, encoding }) => void workspace.filePutBack(filePath, { text, encoding }));
   lauda.on("doc:gone-from-trash", ({ filePath }) => void workspace.fileGoneFromTrash(filePath));
   lauda.on("doc:renamed", ({ from, to }) => workspace.fileRenamed(from, to));
   lauda.on("workspace:close-everything", async () => {

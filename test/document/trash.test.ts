@@ -65,16 +65,24 @@ describe("where a thrown away file would be", () => {
 });
 
 describe("TRASH-01.6 TRASH-01.11 TRASH-01.13 a file put back", () => {
+  const utf8 = (text: string) => ({ text, encoding: "utf-8" as const });
+
   it("is read again when nothing was unsaved", () => {
-    expect(afterPutBack({ isEdited: false, savedText: "draft" }, "final")).toBe("read");
+    expect(afterPutBack({ isEdited: false, savedText: "draft", encoding: "utf-8" }, utf8("final"))).toBe("read");
   });
 
   it("gets the edits kept when it is as the document knew it", () => {
-    expect(afterPutBack({ isEdited: true, savedText: "draft" }, "draft")).toBe("save");
+    expect(afterPutBack({ isEdited: true, savedText: "draft", encoding: "utf-8" }, utf8("draft"))).toBe("save");
   });
 
   it("is asked about when it changed and the document did too", () => {
-    expect(afterPutBack({ isEdited: true, savedText: "draft" }, "final")).toBe("ask");
+    expect(afterPutBack({ isEdited: true, savedText: "draft", encoding: "utf-8" }, utf8("final"))).toBe("ask");
+  });
+
+  it("ENCODING-01.6 is asked about when it holds the same text in another encoding", () => {
+    const document = { isEdited: true, savedText: "draft", encoding: "utf-16le" as const };
+    expect(afterPutBack(document, utf8("draft"))).toBe("ask");
+    expect(afterPutBack(document, { text: "draft", encoding: null })).toBe("ask");
   });
 });
 

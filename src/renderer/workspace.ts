@@ -436,7 +436,7 @@ export class Workspace {
     if (!document) return;
     document.putBack();
     const view = this.views.get(document.id);
-    const next = afterPutBack(document, file.text);
+    const next = afterPutBack(document, file);
     if (next === "read") {
       // A file read-only for its encoding stays so, unless it is written in
       // one the app is sure of now (ENCODING-01.6).

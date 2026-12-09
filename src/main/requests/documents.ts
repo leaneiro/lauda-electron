@@ -71,6 +71,8 @@ export function registerDocumentRequests({
     }
   });
   handle("doc:save-as", async (event, request) => {
+    // Only a bug in the page sends anything but a text.
+    if (typeof request?.text !== "string") return null;
     const window = windowFor(event);
     const directory = request.directory ?? app.getPath("documents");
     const name = extname(request.title) ? request.title : `${request.title}.md`;

@@ -3,6 +3,8 @@ import { writeFile } from "node:fs/promises";
 const [port, screenshotPath] = process.argv.slice(2);
 const TIMEOUT_MS = 180_000;
 const POLL_MS = 500;
+const SETTLE_MS = 1000;
+const SETTLE_TRIES = 10;
 const DEVTOOLS_SCHEME = "devtools://";
 const RENDERED = "document.readyState === 'complete' && document.body.innerText.trim().length > 0";
 
@@ -58,10 +60,25 @@ async function waitForRender(send) {
   throw new Error("the window never showed any text");
 }
 
+async function screenshot(send) {
+  const { result } = await send("Page.captureScreenshot", { format: "png" });
+  return result.data;
+}
+
+async function settledScreenshot(send) {
+  let previous = await screenshot(send);
+  for (let attempt = 0; attempt < SETTLE_TRIES; attempt += 1) {
+    await new Promise((resolve) => setTimeout(resolve, SETTLE_MS));
+    const current = await screenshot(send);
+    if (current === previous) return current;
+    previous = current;
+  }
+  return previous;
+}
+
 const page = await appWindow();
 const { send, close } = devtools(page.webSocketDebuggerUrl);
 await waitForRender(send);
-const { result } = await send("Page.captureScreenshot", { format: "png" });
-await writeFile(screenshotPath, Buffer.from(result.data, "base64"));
+await writeFile(screenshotPath, Buffer.from(await settledScreenshot(send), "base64"));
 close();
 console.log(`rendered "${page.title}" from ${page.url}`);

@@ -1,0 +1,67 @@
+name: Installers
+
+on:
+  push:
+    branches: ['build/**']
+  workflow_dispatch:
+
+env:
+  INSTALLERS_DIR: release
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      - run: sudo apt-get install -y rpm
+
+      - run: npm run dist:linux
+
+      - name: Open the deb on Ubuntu 22.04 and 24.04
+        run: sh scripts/installers/open-deb.sh "$(ls "$INSTALLERS_DIR"/*.deb | head -1)" evidence
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: |
+            ${{ env.INSTALLERS_DIR }}/*.deb
+            ${{ env.INSTALLERS_DIR }}/*.AppImage
+            ${{ env.INSTALLERS_DIR }}/*.rpm
+            evidence/
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run dist:win
+
+      - name: Install and open the setup on Windows
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem -Path $env:INSTALLERS_DIR -Filter '*Setup*.exe' | Select-Object -First 1
+          ./scripts/installers/open-nsis.ps1 -Installer $setup.FullName -Evidence evidence
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: |
+            ${{ env.INSTALLERS_DIR }}/*Setup*.exe
+            evidence/
+          if-no-files-found: error

@@ -23,7 +23,7 @@ jobs:
 
       - run: sudo apt-get install -y rpm
 
-      - run: npm run dist:linux
+      - run: npm run dist:linux -- --publish never
 
       - name: Open the deb on Ubuntu 22.04 and 24.04
         run: sh scripts/installers/open-deb.sh "$(ls "$INSTALLERS_DIR"/*.deb | head -1)" evidence
@@ -50,7 +50,7 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run dist:win
+      - run: npm run dist:win -- --publish never
 
       - name: Install and open the setup on Windows
         shell: pwsh

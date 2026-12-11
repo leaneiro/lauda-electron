@@ -27,7 +27,7 @@ if (installer) {
   const sevenZip = await require("app-builder-lib/out/toolsets/7zip").getPath7za();
   const temporary = mkdtempSync(join(tmpdir(), "lauda-installer-"));
   try {
-    const packageInside = "$PLUGINSDIR/app-arm64.7z";
+    const packageInside = join("$PLUGINSDIR", "app-arm64.7z");
     execFileSync(sevenZip, ["x", "-y", `-o${temporary}`, join(output, installer), packageInside], { stdio: "ignore" });
     const listing = execFileSync(sevenZip, ["l", "-slt", join(temporary, packageInside)]).toString();
     // The files come after the archive's own summary, past a line of dashes.

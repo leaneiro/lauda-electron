@@ -24,7 +24,10 @@ const output = JSON.parse(readFileSync("package.json", "utf8")).build.directorie
 const installer = readdirSync(output).find((name) => /^Lauda Setup .+\.exe$/.test(name));
 if (installer) {
   const require = createRequire(import.meta.url);
-  const sevenZip = await require("app-builder-lib/out/toolsets/7zip").getPath7za();
+  // On Windows, electron-builder brings the standalone 7za.exe, which cannot open an NSIS installer.
+  // The full 7-Zip can, and the GitHub runner has it on the PATH.
+  const sevenZip =
+    process.platform === "win32" ? "7z" : await require("app-builder-lib/out/toolsets/7zip").getPath7za();
   const temporary = mkdtempSync(join(tmpdir(), "lauda-installer-"));
   try {
     const packageInside = join("$PLUGINSDIR", "app-arm64.7z");
